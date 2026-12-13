@@ -57,7 +57,7 @@ const addCamp = (rel, s) => {
   if (CAMP_SKIP.test(rel) || s.indexOf("</header>") < 0) return s;
   const camp = (CAMP && CAMP_ONLY.test(rel) && !UP_ONLY.test(rel)) ? CAMP_HTML : "";   // 2026-11-28 店頭の買取表・店舗一覧には宅配5%UPの帯を出さない   // 宅配5%UPの帯（宅配・LP・カード個別などは今までどおり）
   const upOn = UP_COUNT > 0 && (UP_ALL || UP_ONLY.test(rel)), up = upOn ? (UP_B.style === "logo" ? UP_HTML_LOGO(rel) : UP_B.style === "stripe" ? UP_HTML_STRIPE(rel) : UP_HTML_OLD(rel)) : PK_SHOW(rel) ? UP_HTML_STRIPE(rel, false) : "";   // 2026-12-13 ピックアップUPだけのときも同じバーで出す   // 店頭の買取表・店舗一覧だけ：開始日からは店頭キャンペーンのバナーに入れ替える
-  const nt = (NT && UP_ONLY.test(rel)) ? NT_HTML : "";
+  const nt = (NT && (NT.some(t => t.scope === "all") || UP_ONLY.test(rel))) ? NT_HTML : "";   // 2026-12-13 scope:"all" のお知らせは宅配・LP・カード個別など全ページに出す
   return (camp || up || nt) ? s.replace("</header>", "</header>" + up + nt + camp + (up ? UP_JS : "") + (nt ? NT_JS : "")) : s;
 };
 const write = (rel, s) => { if (/\.html$/.test(rel)) s = addCamp(rel, s); const f = path.join(DIST, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, /\.html$/.test(rel) ? rebase(s) : s); };

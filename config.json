@@ -110,8 +110,8 @@
     "SV4K 088/066 グソクムシャex",
     "SV6 129/101 スグリ"
   ] },
-  "storeNotice": { "on": false, "items": [
-    { "start": "2026-12-01T00:00:00+09:00", "end": "2099-12-31T23:59:59+09:00", "tag": "店頭買取", "main": "BOX買取停止中", "sub": "シングル・PSAは通常どおり買取中" }
+  "storeNotice": { "on": true, "items": [
+    { "start": "2026-12-13T00:00:00+09:00", "end": "2099-12-31T23:59:59+09:00", "scope": "all", "tag": "宅配買取", "main": "LINEの申込フォームに不具合が発生中", "sub": "復旧までしばらくお待ちください（店頭買取は通常どおり）" }
   ] },
   "takuhaiHold": { "on": true, "days": 14, "sets": [ { "exp": "M7", "name": "ハドウシーカー", "release": "2026-11-27" } ] },
   "hideOtachuOnly": true,
