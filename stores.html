@@ -34,7 +34,8 @@ footer{background:linear-gradient(180deg,#FFE2F1,#DCCBFF);color:var(--navy);text
   <section class="stores" id="stores"></section>
 </main>
 <footer>
-  <img class="season" src="/img/chars/deco_autumn.webp" alt="">
+  <img class="season" id="seasonChar" src="/img/chars/deco_winter.webp" alt="">
+  <script>(function(){var m=new Date().getMonth()+1,k=m>=3&&m<=5?"spring":m>=6&&m<=8?"summer":m>=9&&m<=11?"autumn":"winter";var e=document.getElementById("seasonChar");if(e)e.src="/img/chars/deco_"+k+".webp"})();</script>
   <div><a href="/">買取価格表</a><a href="/company/">会社概要</a><a href="/legal/">古物営業法に関する表示</a><a href="/privacy/">プライバシーポリシー</a></div>
   <p>住所・電話番号・営業時間は Google マップ掲載の情報です。祝日や臨時休業、大会開催日の営業時間は各店舗の X でご確認ください。</p>
   <div style="opacity:.75">© __COMPANY__</div>
