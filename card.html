@@ -94,7 +94,8 @@ footer{margin-top:40px;background:linear-gradient(180deg,#FFE2F1,#DCCBFF);color:
   __FAQ__
 </main>
 <footer>
-  <img class="season" src="/img/chars/deco_autumn.webp" alt="">
+  <img class="season" id="seasonChar" src="/img/chars/deco_winter.webp" alt="">
+  <script>(function(){var m=new Date().getMonth()+1,k=m>=3&&m<=5?"spring":m>=6&&m<=8?"summer":m>=9&&m<=11?"autumn":"winter";var e=document.getElementById("seasonChar");if(e)e.src="/img/chars/deco_"+k+".webp"})();</script>
   <div><a href="/">買取価格表</a><a href="__STORES_URL__">店舗一覧</a><a href="/company/">会社概要</a><a href="/legal/">古物営業法に関する表示</a><a href="/privacy/">プライバシーポリシー</a><a href="__XURL__" target="_blank" rel="noopener">X</a></div>
   <div style="margin-top:10px;opacity:.8">© __COMPANY__</div>
 </footer>
