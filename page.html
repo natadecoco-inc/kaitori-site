@@ -719,8 +719,12 @@ function resetFilters(){GROUPS.forEach(([k])=>state[k].clear());state.q="";$("#q
 // 数字だけ（例 002）や 002/187 の検索は、型番を全部つなげた文字列ではなく「カード番号」と照らし合わせる
 const z2h=s=>String(s||"").replace(/[０-９／]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
 const nz=s=>s.replace(/^0+(?=\d)/,"");
-const numQ=r=>{const m=z2h(r).match(/^(\d+)(?:\/(\d+))?$/);return m?{a:m[1],b:m[2]}:null;};
+const numQ=r=>{const m=z2h(r).replace(/[－−ー‐]/g,"-").match(/^(\d+)(?:[\/\-](\d+))?$/);return m?{a:m[1],b:m[2]}:null;};   // 001/030・001-030 どちらも
+// 「001 030」のようにスペースで区切った数字2つは「001/030」として探す（ヒットしなければ、それぞれの数字として探す。例：151 001）
+function joinNumPairs(rs){const out=[];for(let i=0;i<rs.length;i++){const a=numQ(rs[i]),b=i+1<rs.length?numQ(rs[i+1]):null;
+  if(a&&b&&!a.b&&!b.b){out.push({r:rs[i]+"/"+rs[i+1],w:{a:a.a,b:b.a,alt:[a,b]}});i++;}else out.push({r:rs[i],w:a});}return out;}
 function numHit(it,w){
+  if(w.alt) return numHit(it,{a:w.a,b:w.b})||w.alt.every(x=>numHit(it,x));
   const code=z2h(it.code||it.no), n=nz(w.a);
   if(w.b) return [...code.matchAll(/(\d+)\s*\/\s*(\d+)/g)].some(m=>nz(m[1])===n&&nz(m[2])===nz(w.b));   // 002/187 は両方一致
   let nums=[...code.matchAll(/(\d+)\s*\//g)].map(m=>m[1]);                    // 「/」の前の数字＝カード番号
@@ -730,7 +734,7 @@ function numHit(it,w){
 }
 function filtered(){
   const q=norm(state.q), qs=(state.q||"").split(/[\s\u3000]+/).map(norm).filter(Boolean);   // 単語をスペースで区切ったら、順番に関係なく全部含むものを出す
-  const qr=(state.q||"").split(/[\s\u3000]+/).filter(r=>norm(r)), qn=qr.map(numQ);
+  const jp=joinNumPairs((state.q||"").split(/[\s\u3000]+/).filter(r=>norm(r))), qr=jp.map(x=>x.r), qn=jp.map(x=>x.w);
   let out=ITEMS.filter(it=>{
     if(!inCat(it,state.cat))return false;
     for(const [k] of GROUPS){ if(state[k].size&&!state[k].has(k==="set"?setKey(it):it[k])) return false; }
