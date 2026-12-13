@@ -120,6 +120,9 @@ h1,h2,h3{font-family:"M PLUS Rounded 1c","Zen Kaku Gothic New",sans-serif}
 .grid.simple .card .uptri,.grid.simple .card .uptx{display:none}
 .card.up5 .uptri{right:auto;left:0;clip-path:polygon(0 0,100% 0,0 100%)}.card.up5 .uptx{right:auto;top:3.5%;left:5%;transform:rotate(-45deg)}.card.up5 .uptx.w{left:4%}   /* 2026-12-13 赤い三角（5%・30%とも）は左上、PSAマークは右上 */
 .grid.simple .card.up5 .pr,.grid.compact .card.up5 .pr{background:none}
+/* 2026-12-13 UP中の価格（元の価格 ▶ UP後の価格）が枠からはみ出さないよう、カードの幅に合わせて文字を小さくする（シンプル表示は横並びで余裕があるので対象外） */
+.grid:not(.simple) .card.up5 .pr{container-type:inline-size}.grid:not(.simple) .card.up5 .pr .pn{font-size:min(1em,10.4cqw)}.grid:not(.simple) .card.up5 .pr .po{font-size:min(11px,7.6cqw)}.grid:not(.simple) .card.up5 .pr .pa{font-size:min(10px,6.9cqw)}
+@media(max-width:700px){.grid:not(.simple) .card.up5 .pr .pn{font-size:min(1em,16cqw)}.grid:not(.simple) .card.up5 .pr .po{font-size:min(11px,11cqw)}}
 .tab[data-cat="買取5%UP対象"],.tab.pk{color:#8a5a00}
 .cattabs .tab[data-cat="買取5%UP対象"],.cattabs .tab.pk{background:linear-gradient(160deg,#FFF6C9,#FFE27A);border-color:#F7D31A;color:#8a5a00;box-shadow:0 3px 0 #d9b200}
 .cattabs .tab[data-cat="買取5%UP対象"].on,.cattabs .tab.pk.on{background:linear-gradient(160deg,#FFE27A,#F7D31A);border-color:#d9b200;color:#5b3a00;box-shadow:0 3px 0 #b89500}
@@ -761,7 +764,7 @@ function cardHTML(it){
     <a class="im" href="${cardUrl(it.vOf||it.id)}" title="${esc(it.name)} の詳細を見る">${ph}${img}${badge}${stag}${catTag}${it.up5?'<span class="uptri"></span><span class="uptx'+(it.pk&&CONFIG.pickLabel.length>2?' w':'')+'">'+(it.pk?esc(CONFIG.pickLabel):'5%')+'<small>UP</small></span>':""}<span class="qty">${q}</span></a>
     <div class="bxname">${esc(dn)}</div>${it.cat==="汎用"?`<div class="cnote">${esc(it.note||"")}</div>`:`<div class="no"><span>${esc(it.code||it.set||"")}</span><span>${esc(it.rarity!=="-"?it.rarity:"")}</span></div>${it.note?`<div class="cnote" style="min-height:0">${esc(it.note)}</div>`:""}`}
     <div class="nm"><b>${esc(dn)}</b><span>${esc([it.code,it.set,it.rarity!=="-"?it.rarity:"",it.cat!=="ポケモン"?(it.cat==="汎用"?"最低保証":it.cat):""].filter(Boolean).join("　"))}</span></div>
-    <div class="pr num">${it.up5?`<span class="po">${yen(it.base)}</span><span class="pa">▶</span>`:""}${yen(it.price)}</div>
+    <div class="pr num">${it.up5?`<span class="po">${yen(it.base)}</span><span class="pa">▶</span><span class="pn">${yen(it.price)}</span>`:yen(it.price)}</div>
     <button class="cartbtn" type="button" data-add="${esc(it.id)}" aria-label="${esc(it.name)}${it.vOf?" シュリンクなし":""} をカートに入れる">${q?`<span class="ic">🛒</span><span class="tx">${q}枚 追加済み</span>`:`<span class="ic">🛒</span><span class="tx">カートに入れる</span>`}</button>
   </div>`;
 }
