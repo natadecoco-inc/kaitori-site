@@ -260,6 +260,8 @@ write("index.html", noApply(wrap(makePage("store"))));
 const liveApply = s => AT.gasUrl && AT.live ? s.replace(/__APPLY_URL__/g, AT.gasUrl).replace(/__LIFF_URL__/g, AT.liffId ? "https://liff.line.me/" + AT.liffId : "").replace(/__LINE_FORM_URL__/g, esc(AT.lineFormUrl || "")) : noApply(s);
 write("takuhai/index.html", liveApply(wrap(makePage("takuhai"))));   // applyTest.live=true で本番の宅配ページも新しい申込の流れに
 // LINEの中継ページ（LIFF）：受付番号をLINEの名前と結びつけ、公式LINEから受付内容を送ってから RECORE の申込フォームへ
+// 2026-12-14 宅配買取の申込フォーム（RECORE会員アプリが枠の中に読み込むページ）。お名前.comのサーバー停止を受けて買取サイト側に置く
+if (fs.existsSync("takuhai_form.html")) write("takuhai-form/index.html", fs.readFileSync("takuhai_form.html", "utf8"));
 if (AT.gasUrl && AT.liffId) write("liff/index.html", fs.readFileSync("liff.html", "utf8").replace(/__LIFF_ID__/g, AT.liffId).replace(/__APPLY_URL__/g, AT.gasUrl).replace(/__LINE_FORM_URL__/g, AT.lineFormUrl || ""));
 // テスト用：サイト申込（カート→スプレッドシート→LINE申込フォーム）。検索には出さない・どこからもリンクしない
 // テスト用ページ（takuhai-test）は本番切り替え済みのため廃止（2026/11/14）
