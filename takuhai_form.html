@@ -4,20 +4,242 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="format-detection" content="telephone=no">
 <title>宅配買取のお申込み｜ナタデココ</title>
 <style>
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;background:#fff;color:#173B5C;padding:24px;box-sizing:border-box}
-.box{max-width:420px;width:100%}
-h1{font-size:19px;margin:0 0 12px;line-height:1.5}
-p{font-size:14px;color:#445;margin:0 0 12px;line-height:1.8}
-.note{font-size:13px;background:#F4FAFB;border-radius:12px;padding:12px 14px;color:#345}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;background:#F4FAFB;color:#173B5C;-webkit-text-size-adjust:100%}
+.wrap{max-width:480px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:19px;margin:4px 0 6px;text-align:center}
+.lead{font-size:13px;color:#5A6B76;text-align:center;margin:0 0 16px;line-height:1.7}
+.card{background:#fff;border-radius:16px;padding:16px 14px;margin:0 0 14px;box-shadow:0 2px 10px rgba(23,59,92,.06)}
+.card h2{font-size:14px;margin:0 0 10px;padding-left:8px;border-left:4px solid #06C755}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+label .req{display:inline-block;font-size:10px;background:#E5484D;color:#fff;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:1px}
+label .opt{display:inline-block;font-size:10px;background:#9AA7AF;color:#fff;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:1px}
+input,select,textarea{width:100%;font-size:16px;font-family:inherit;color:#173B5C;background:#fff;border:1.5px solid #C9D6DC;border-radius:10px;padding:11px 12px;appearance:none;-webkit-appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,#5A6B76 50%),linear-gradient(135deg,#5A6B76 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+textarea{min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#06C755}
+.bad{border-color:#E5484D!important;background:#FFF5F5}
+.row{display:flex;gap:10px}.row>div{flex:1;min-width:0}
+.hint{font-size:11.5px;color:#7A8891;margin:4px 0 0;line-height:1.6}
+.err{font-size:12px;color:#E5484D;margin:4px 0 0;display:none}
+.err.on{display:block}
+.btn{display:block;width:100%;border:0;border-radius:999px;background:#06C755;color:#fff;font-size:17px;font-weight:800;font-family:inherit;padding:15px;margin-top:6px;cursor:pointer}
+.btn[disabled]{background:#A9B8BF;cursor:default}
+.top{display:none;background:#FFF1F1;border:1.5px solid #E5484D;color:#B4232A;border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.7;margin:0 0 14px}
+.top.on{display:block}
+.pv{background:#FFF6C9;border-radius:10px;padding:8px 12px;font-size:12px;text-align:center;margin:0 0 12px}
+.small{font-size:11.5px;color:#7A8891;text-align:center;line-height:1.7;margin:12px 0 0}
+.small a{color:#2A7FA8}
+#done,#outside{display:none;text-align:center;padding-top:40px}
+#done h1,#outside h1{font-size:20px;margin-bottom:12px}
+#done p,#outside p{font-size:14px;line-height:1.9;color:#345;margin:0 0 14px}
+.ok{width:64px;height:64px;border-radius:50%;background:#06C755;color:#fff;font-size:36px;line-height:64px;margin:0 auto 14px}
+.no{font-size:13px;background:#fff;border-radius:12px;padding:10px 14px;display:inline-block;color:#173B5C}
+a.btn{text-decoration:none}
 </style>
 </head>
 <body>
-<div class="box">
-  <h1>申込フォームを準備中です</h1>
-  <p>ただいま宅配買取の申込フォームを<br>ご利用いただけません。<br>復旧までしばらくお待ちください。</p>
-  <p class="note">ご不便をおかけして申し訳ございません。<br>お急ぎの方は、LINEのトークでご連絡ください。</p>
+<div class="wrap">
+
+<div id="form">
+  <h1>宅配買取のお申込み</h1>
+  <p class="lead">下の内容を入力して「申し込む」を押すと、<br>お申込みが完了します。</p>
+  <div class="pv" id="pv" style="display:none">確認用の表示です（この画面からは送信されません）</div>
+  <div class="top" id="top"></div>
+
+  <div class="card">
+    <h2>お名前</h2>
+    <div class="row">
+      <div><label for="last_name">姓<span class="req">必須</span></label><input id="last_name" maxlength="50" autocomplete="family-name" placeholder="山田"></div>
+      <div><label for="first_name">名<span class="req">必須</span></label><input id="first_name" maxlength="50" autocomplete="given-name" placeholder="太郎"></div>
+    </div>
+    <div class="row">
+      <div><label for="last_kana">セイ<span class="req">必須</span></label><input id="last_kana" maxlength="50" placeholder="ヤマダ"></div>
+      <div><label for="first_kana">メイ<span class="req">必須</span></label><input id="first_kana" maxlength="50" placeholder="タロウ"></div>
+    </div>
+    <p class="err" id="e_name"></p>
+    <label for="sex">性別<span class="req">必須</span></label>
+    <select id="sex"><option value="">選んでください</option><option value="MALE">男性</option><option value="FEMALE">女性</option><option value="OTHER">その他・回答しない</option></select>
+    <p class="err" id="e_sex"></p>
+  </div>
+
+  <div class="card">
+    <h2>ご住所</h2>
+    <label for="postal_code">郵便番号<span class="req">必須</span></label>
+    <input id="postal_code" inputmode="numeric" maxlength="8" autocomplete="postal-code" placeholder="1234567">
+    <p class="hint">7けたを入れると、住所が自動で入ります。</p>
+    <p class="err" id="e_postal_code"></p>
+    <label for="prefecture">都道府県<span class="req">必須</span></label>
+    <select id="prefecture"><option value="">選んでください</option></select>
+    <p class="err" id="e_prefecture"></p>
+    <label for="address1">市区町村<span class="req">必須</span></label>
+    <input id="address1" maxlength="50" autocomplete="address-level2" placeholder="柏市">
+    <p class="err" id="e_address1"></p>
+    <label for="address2">それ以降の住所<span class="req">必須</span></label>
+    <input id="address2" maxlength="50" autocomplete="street-address" placeholder="柏1-1-11 ○○マンション101">
+    <p class="hint">番地・建物名・部屋番号まで入力してください。</p>
+    <p class="err" id="e_address2"></p>
+  </div>
+
+  <div class="card">
+    <h2>ご連絡先</h2>
+    <label for="tel">電話番号<span class="req">必須</span></label>
+    <input id="tel" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel" placeholder="09012345678">
+    <p class="err" id="e_tel"></p>
+    <label for="email">メールアドレス<span class="req">必須</span></label>
+    <input id="email" type="email" inputmode="email" maxlength="256" autocomplete="email" placeholder="example@gmail.com">
+    <p class="err" id="e_email"></p>
+  </div>
+
+  <div class="card">
+    <h2>備考</h2>
+    <label for="comment">ご連絡事項<span class="opt">任意</span></label>
+    <textarea id="comment" maxlength="500"></textarea>
+  </div>
+
+  <button class="btn" id="submit" type="button">申し込む</button>
+  <p class="small">入力いただいた内容は、買取のお手続きのために使用します。<br><a href="https://kaitori.pokemon-card.shop/privacy/" target="_blank" rel="noopener">個人情報の取り扱いについて</a></p>
 </div>
+
+<div id="done">
+  <div class="ok">✓</div>
+  <h1>お申込みが完了しました</h1>
+  <p>ありがとうございます。<br>このあと、ナタデココから<br>「お世話になっております」で始まる<br>メッセージがLINEに届きます。</p>
+  <p class="no" id="doneNo"></p>
+  <p style="font-size:12px;color:#7A8891;margin-top:16px">この画面は閉じて大丈夫です。</p>
+</div>
+
+<div id="outside">
+  <h1>LINEからお申込みください</h1>
+  <p>このフォームは、LINEの中で開くと<br>ご利用いただけます。</p>
+  <a class="btn" href="https://miniapp.line.me/2006665890-ezRzMnVV/bad/offer">LINEで申込フォームを開く</a>
+</div>
+
+</div>
+<script>
+(function(){
+  var API="https://co-api.recore-pos.com/bad/offer";
+  var KEY="rc_lepyCBejCJV8Pt8BZMtDbqcNXkcp8nlOf0Ul_VpbaS8";            // スコープは bad:offer:store のみ・店舗固定（公開前提のキー）
+  var ORIGIN="https://natadecoco-production.app.recore-member.com";
+  var PAYMENT_ID=7;                            // 銀行振込
+  var q=new URLSearchParams(location.search);
+  var EMBEDDED=q.get("embedded")==="recore-member";
+  var PREVIEW=q.get("preview")==="1";
+  var $=function(id){return document.getElementById(id);};
+  var PREFS="北海道,青森県,岩手県,宮城県,秋田県,山形県,福島県,茨城県,栃木県,群馬県,埼玉県,千葉県,東京都,神奈川県,新潟県,富山県,石川県,福井県,山梨県,長野県,岐阜県,静岡県,愛知県,三重県,滋賀県,京都府,大阪府,兵庫県,奈良県,和歌山県,鳥取県,島根県,岡山県,広島県,山口県,徳島県,香川県,愛媛県,高知県,福岡県,佐賀県,長崎県,熊本県,大分県,宮崎県,鹿児島県,沖縄県".split(",");
+  PREFS.forEach(function(p){var o=document.createElement("option");o.value=p;o.textContent=p;$("prefecture").appendChild(o);});
+
+  if(!EMBEDDED&&!PREVIEW){$("form").style.display="none";$("outside").style.display="block";return;}
+  if(PREVIEW)$("pv").style.display="block";
+
+  // 全角の数字・記号を半角に、ひらがなをカタカナに
+  function han(s){return String(s||"").replace(/[０-９Ａ-Ｚａ-ｚ＠．＿－＋]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);});}
+  function digits(s){return han(s).replace(/[^0-9]/g,"");}
+  function kana(s){return String(s||"").replace(/[ぁ-ゖ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)+0x60);}).replace(/\s+/g,"");}
+  function v(id){return $(id).value.trim();}
+
+  // 会員アプリ（LINE）とのやり取り
+  function ask(type,timeout){
+    return new Promise(function(resolve,reject){
+      var timer=null;
+      function h(e){
+        if(e.origin!==ORIGIN)return;
+        if(!(e.data&&typeof e.data==="object"&&e.data.command==="res-"+type))return;
+        clearTimeout(timer);window.removeEventListener("message",h);resolve(e.data.data);
+      }
+      timer=setTimeout(function(){window.removeEventListener("message",h);reject(new Error("timeout"));},timeout||5000);
+      window.addEventListener("message",h);
+      try{window.parent.postMessage({command:"req-"+type},ORIGIN);}catch(err){clearTimeout(timer);window.removeEventListener("message",h);reject(err);}
+    });
+  }
+  function askRetry(type){return ask(type,5000).catch(function(){return ask(type,8000);});}
+
+  // 登録済みの内容があれば、あらかじめ入れておく（空の欄だけ）
+  if(EMBEDDED){
+    askRetry("member").then(function(m){
+      if(!m)return;
+      var map={last_name:m.last_name,first_name:m.first_name,last_kana:m.last_kana,first_kana:m.first_kana,postal_code:m.postal_code?digits(m.postal_code):"",prefecture:m.prefecture,address1:m.address1,address2:m.address2,sex:m.sex,email:m.email,tel:m.tel?digits(m.tel):""};
+      Object.keys(map).forEach(function(k){if(map[k]&&!$(k).value)$(k).value=map[k];});
+    }).catch(function(){});
+  }
+
+  // 郵便番号から住所を入れる（失敗しても何もしない）
+  var lastZip="";
+  $("postal_code").addEventListener("input",function(){
+    var z=digits(this.value);
+    if(z.length!==7||z===lastZip)return;
+    lastZip=z;
+    fetch("https://zipcloud.ibsnet.co.jp/api/search?zipcode="+z).then(function(r){return r.json();}).then(function(d){
+      var a=d&&d.results&&d.results[0];if(!a)return;
+      if(digits($("postal_code").value)!==z)return;
+      $("prefecture").value=a.address1;
+      $("address1").value=a.address2;
+      if(!$("address2").value)$("address2").value=a.address3||"";
+    }).catch(function(){});
+  });
+  ["last_kana","first_kana"].forEach(function(id){$(id).addEventListener("blur",function(){this.value=kana(this.value);});});
+
+  function setErr(id,key,msg){var e=$("e_"+key);if(msg){$(id).classList.add("bad");if(e){e.textContent=msg;e.classList.add("on");}}}
+  function clearErr(){Array.prototype.forEach.call(document.querySelectorAll(".bad"),function(n){n.classList.remove("bad");});Array.prototype.forEach.call(document.querySelectorAll(".err"),function(n){n.classList.remove("on");n.textContent="";});$("top").classList.remove("on");}
+
+  function collect(){
+    return {last_name:v("last_name"),first_name:v("first_name"),last_kana:kana(v("last_kana")),first_kana:kana(v("first_kana")),sex:v("sex"),
+      postal_code:digits(v("postal_code")),prefecture:v("prefecture"),address1:v("address1"),address2:v("address2"),
+      tel:digits(v("tel")),email:han(v("email")),comment:v("comment")};
+  }
+  function validate(d){
+    var first=null;function bad(id,key,msg){setErr(id,key,msg);if(!first)first=id;}
+    if(!d.last_name)bad("last_name","name","お名前（姓・名）を入力してください");
+    if(!d.first_name)bad("first_name","name","お名前（姓・名）を入力してください");
+    if(!d.last_kana||!/^[ァ-ヶー]+$/.test(d.last_kana))bad("last_kana","name",d.last_name&&d.first_name?"セイ・メイはカタカナで入力してください":"お名前（姓・名）とフリガナを入力してください");
+    if(!d.first_kana||!/^[ァ-ヶー]+$/.test(d.first_kana))bad("first_kana","name",d.last_name&&d.first_name?"セイ・メイはカタカナで入力してください":"お名前（姓・名）とフリガナを入力してください");
+    if(!d.sex)bad("sex","sex","性別を選んでください");
+    if(!/^[0-9]{7}$/.test(d.postal_code))bad("postal_code","postal_code","郵便番号は数字7けたで入力してください");
+    if(!d.prefecture)bad("prefecture","prefecture","都道府県を選んでください");
+    if(!d.address1)bad("address1","address1","市区町村を入力してください");
+    if(!d.address2)bad("address2","address2","番地などを入力してください");
+    if(!/^0[0-9]{9,10}$/.test(d.tel))bad("tel","tel","電話番号は0から始まる10〜11けたの数字で入力してください");
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email))bad("email","email","メールアドレスを正しく入力してください");
+    return first;
+  }
+  function topErr(msg){var t=$("top");t.textContent=msg;t.classList.add("on");window.scrollTo(0,0);}
+
+  var sending=false;
+  $("submit").addEventListener("click",function(){
+    if(sending)return;
+    clearErr();
+    var d=collect();
+    $("last_kana").value=d.last_kana;$("first_kana").value=d.first_kana;$("postal_code").value=d.postal_code;$("tel").value=d.tel;$("email").value=d.email;
+    var first=validate(d);
+    if(first){topErr("入力内容をご確認ください（赤い欄）");$(first).scrollIntoView({block:"center"});return;}
+    if(PREVIEW){topErr("確認用の表示のため、送信はされません。入力内容に問題はありませんでした。");return;}
+    sending=true;var b=$("submit");b.disabled=true;b.textContent="送信しています…";
+    function fail(msg){sending=false;b.disabled=false;b.textContent="申し込む";topErr(msg);}
+    askRetry("jwt").then(function(jwt){
+      if(!jwt||typeof jwt!=="string")throw new Error("nojwt");
+      var body={is_pickup:false,last_name:d.last_name,first_name:d.first_name,last_kana:d.last_kana,first_kana:d.first_kana,
+        postal_code:d.postal_code,prefecture:d.prefecture,address1:d.address1,address2:d.address2,sex:d.sex,email:d.email,tel:d.tel,
+        message_channel:"LINE",payment_id:PAYMENT_ID,member_jwt:jwt,
+        comment:"備考: "+d.comment+"\n氏名: "+d.last_name+" "+d.first_name+" ("+d.last_kana+" "+d.first_kana+")\n住所: 〒"+d.postal_code+" "+d.prefecture+d.address1+d.address2+"\nメール: "+d.email+"\n電話番号: "+d.tel};
+      return fetch(API,{method:"POST",headers:{"Authorization":KEY,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){
+        return r.json().catch(function(){return {};}).then(function(j){return {status:r.status,ok:r.ok,j:j};});
+      });
+    }).then(function(res){
+      if(res.ok&&res.j&&res.j.code){
+        $("form").style.display="none";$("done").style.display="block";$("doneNo").textContent="お申込み番号　"+res.j.code;window.scrollTo(0,0);return;
+      }
+      if(res.status===400)return fail("入力内容に受け付けられない部分がありました。内容をご確認のうえ、もう一度お試しください。");
+      if(res.status===429)return fail("ただいま混み合っています。少し時間をおいて、もう一度「申し込む」を押してください。");
+      fail("送信できませんでした。時間をおいてもう一度お試しいただくか、LINEのトークでご連絡ください。");
+    }).catch(function(e){
+      if(e&&(e.message==="timeout"||e.message==="nojwt"))return fail("LINEとの接続が確認できませんでした。この画面を一度閉じて、LINEからもう一度開き直してください。");
+      fail("通信がうまくいきませんでした。電波の良い場所で、もう一度「申し込む」を押してください。");
+    });
+  });
+})();
+</script>
 </body>
 </html>
