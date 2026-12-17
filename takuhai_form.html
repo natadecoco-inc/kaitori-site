@@ -223,7 +223,7 @@ a.btn{text-decoration:none}
       var body={is_pickup:false,last_name:d.last_name,first_name:d.first_name,last_kana:d.last_kana,first_kana:d.first_kana,
         postal_code:d.postal_code,prefecture:d.prefecture,address1:d.address1,address2:d.address2,sex:d.sex,email:d.email,tel:d.tel,
         message_channel:"LINE",payment_id:PAYMENT_ID,member_jwt:jwt,
-        comment:"備考: "+d.comment+"\n氏名: "+d.last_name+" "+d.first_name+" ("+d.last_kana+" "+d.first_kana+")\n住所: 〒"+d.postal_code+" "+d.prefecture+d.address1+d.address2+"\nメール: "+d.email+"\n電話番号: "+d.tel};
+        comment:d.comment};
       return fetch(API,{method:"POST",headers:{"Authorization":KEY,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){
         return r.json().catch(function(){return {};}).then(function(j){return {status:r.status,ok:r.ok,j:j};});
       });
