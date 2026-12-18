@@ -642,7 +642,7 @@ function vinfo(it){
   return{l:"素体",c:"raw"};
 }
 function vtagHTML(it){const v=vinfo(it);return `<span class="vtag k-${v.c}">${esc(v.l)}</span>`;}
-function addShrinkless(){ITEMS.filter(i=>i.price2>0&&!i.vOf).forEach(i=>{i.hasNs=true;ITEMS.splice(ITEMS.indexOf(i)+1,0,Object.assign({},i,{id:i.id+"~ns",price:i.price2,price2:0,vOf:i.id,hasNs:false,grade:"シュリンクなし"}));});}
+function addShrinkless(){ITEMS.filter(i=>i.price2>0&&!i.vOf).forEach(i=>{i.hasNs=true;ITEMS.splice(ITEMS.indexOf(i)+1,0,Object.assign({},i,{id:i.id+"~ns",price:i.price2,price2:0,vOf:i.id,hasNs:false,grade:"シュリンクなし"},i.up5?{base:undefined,sp:0,pk:0,up5:0}:{}));});}
 // 収録弾の絞り込みは「どのBOX（拡張パック）に入っていたか」だけ。BOXタブの区分と、デッキ・プロモ・シート・ファイルなどBOXではないものは選択肢に出さない
 const NOT_BOX=/プロモ|デッキ|スターター|シート|ファイル|付録|キャンペーン|ギフトボックス|セット|エネルギー|中国語|イントロパック|クイック|マスターキット|バトルアカデミー|とりかえっこ|ビルドBOX|エントリーパック|ファミリー|レギュレーションBOX|サザンアイランド|ランダムパック|進化パック|^(smD|SVG|DP|Classic|カードe|DP（LV\.X）)$/;
 // 収録弾は MEGA〜サン＆ムーン の拡張パックだけを、新しい順に出す（パック型番 M6a / SV11B / S12a / sm12a … から時代と順番を決める）
