@@ -480,7 +480,7 @@ body.sm-store .card,body.sm-store .card a.im{cursor:default}body.sm-store .card:
     <h2>買取カード一覧<span class="cnt" id="cnt"></span></h2><span class="upd" id="updated"></span>
     <div class="r">
       <select class="sort" id="sort" aria-label="並び替え">
-        <option value="default">おすすめ順</option>
+        <option value="default">最新順</option>
         <option value="price-desc">買取価格が高い順</option>
         <option value="price-asc">買取価格が安い順</option>
         <option value="name">カード名順</option>
@@ -747,14 +747,16 @@ function filtered(){
   if(s==="price-desc")out.sort((a,b)=>b.price-a.price);
   else if(s==="price-asc")out.sort((a,b)=>a.price-b.price);
   else if(s==="name")out.sort((a,b)=>a.name.localeCompare(b.name,"ja"));
-  else{out.sort((a,b)=>(b.order-a.order)||(b.price-a.price));
-    /* 店頭の対象カード5%UP：おすすめ順の「すべて」「シングル」では、対象カードを上のほうに少し混ぜる（最大8枚。3枚目から5枚おき）。検索・絞り込み中は混ぜない */
-    if(IS_STORE&&!q&&(state.cat==="すべて"||state.cat==="シングル")&&!GROUPS.some(([k])=>state[k].size)){
-      const ups=out.filter(i=>i.up5).slice(0,8);
-      if(ups.length){const rest=out.filter(i=>ups.indexOf(i)<0);ups.forEach((u,n)=>rest.splice(Math.min(2+n*5,rest.length),0,u));out=rest;}
-    }
-  }
+  else latestSort(out);
   return out;
+}
+/* 2026-12-19 最新順：弾の新しい順 → 同じ弾の中は素体の価格が高い順。PSAは同じカードの素体のすぐ前に出す（スタデピカPSA → スタデピカ素体）。
+   素体が一覧に無いとき（PSAタブなど）は、PSAの価格で並べる。BOXのシュリンクなしは、シュリンクありのすぐ後ろ */
+function latestSort(out){
+  const g=i=>i.pr||i.vOf||i.id,lead=new Map();
+  out.forEach(i=>{const k=g(i);if(i.id===k||!lead.has(k))lead.set(k,i.price);});
+  out.sort((a,b)=>{const x=g(a),y=g(b);if(x===y)return (isPsa(b)-isPsa(a))||(b.price-a.price);
+    return ((b.rel||0)-(a.rel||0))||(lead.get(y)-lead.get(x))||(x<y?-1:1);});
 }
 function cardUrl(id){return (CONFIG.base||"/")+"card/"+encodeURIComponent(id)+"/";}
 function cardHTML(it){
