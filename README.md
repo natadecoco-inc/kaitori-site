@@ -55,6 +55,8 @@ Googleスプレッドシート「ナタデココ買取表」(ID 1gtUjjGDQvFAE2PR
 - `data_sheet.json` `data_updated.txt` … 最後に取得した価格データ（Actionsが自動でコミット）
 - `master_images.csv` … Myca画像カタログ（約33,000件）。新弾が出てカードが見つからないときは、Myca POSの商品エクスポートから作り直す
 - `image_overrides.csv` … 画像の手動指定
+- `release_order.json` … 買取表の「最新順」の弾の並び（上ほど新しい）。新弾が出たらいちばん上に1行足す（型番が M8 など今より新しければ、足し忘れても自動でいちばん上に出る）
+- `release.js` … 上の並びを商品に付ける処理と、PSAと素体の組み合わせ
 - `logo.png` `ogp.png` `banner.jpg` `favicon.svg` … 画像
 - `data_*.csv` … 旧方式の名残（未使用。消してよい）
 

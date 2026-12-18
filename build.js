@@ -149,6 +149,9 @@ function seriesScore(i) {
       const s = upP(i.price); if (s > i.price) { i.sp = s; i.pk = 1; hit.add(k); PK_COUNT++; } });
     const miss = [...want].filter(k => !hit.has(k)); console.log(`ピックアップUP: ${PK_COUNT} 件` + (miss.length ? `（見つからない: ${miss.join(", ")}）` : "")); } }
 { const idx = {}; items.forEach(i => { let sc = seriesScore(i); if (i.cat === "BOX") { idx[i.set] = (idx[i.set] || 0) + 1; sc -= idx[i.set] * 0.001; } i.order = sc; }); }
+// 2026-12-19 買取表の「最新順」：弾の新しい順（release_order.json）。PSAには同じカードの素体の id を pr に付け、並べて出す（order はスタッフページなどで使うのでそのまま）
+if (sheetJson) { const n = require("./release.js").addRelease(items, JSON.parse(read(path.join(ROOT, "release_order.json"))).sets, require("./sheetdata.js").loadCatalog(read(path.join(ROOT, "master_images.csv"))));
+  console.log(`最新順: PSAと素体の組 ${n} 組`); }
 // 新弾は発売から一定日数、宅配買取に出さない（店頭の買取表には出す）。config.json の takuhaiHold：sets に { exp:パック型番, name:弾の名前, release:発売日 } を足す
 const TH = CFG.takuhaiHold && CFG.takuhaiHold.on ? CFG.takuhaiHold : null;
 const TH_UNTIL = s => Date.parse(s.release + "T00:00:00+09:00") + (Number(s.days || TH.days) || 14) * 86400000;   // この時刻（日本時間0時）から宅配にも出す
@@ -163,7 +166,7 @@ console.log(`items: ${items.length}`, Object.fromEntries(RAW_CATS.map(c => [c, i
 /* ---------- 2. 価格表ページ ---------- */
 const PK = CFG.pickUp || {}, PK_START = String(PK.start || "2000-01-01"), PK_END = String(PK.end || "");
 const clientCfg = { pickStart: PK_START, pickEnd: PK_END, pickScope: PK.scope === "all" ? "all" : "store", pickTab: PK.tab || "買取UP対象", pickLabel: String(PK.label || "UP").replace(/UP$/, ""), storeUpStart: UP_START, storeUpEnd: UP_END, storeUpScope: UP_ALL ? "all" : "store", base: BASE, catGroups: CFG.catGroups || {}, lineId: CFG.lineId, lineAddUrl: CFG.lineAddUrl, xUrl: CFG.xUrl, xTk: "https://x.com/" + (CFG.xTakuhai || "coco_netshop"), pageSize: CFG.pageSize, categories: CFG.categories, topRarities: CFG.topRarities, topSetsCount: CFG.topSetsCount, oldBackExpansions: null };
-const slim = items.map(({ id, name, code, set, rarity, grade, type, cat, no, exp, price, price2, img, imgAlt, note, order, sp, pk, th }) => Object.assign({ id, name, code, set, rarity, grade, type, cat, no, exp, price, price2, img, imgAlt, note, order }, sp ? { sp } : {}, sp && pk ? { pk } : {}, th ? { th } : {}));   // pk = ピックアップUPの対象   // sp = 店頭の5%UP価格（対象カードだけ）
+const slim = items.map(({ id, name, code, set, rarity, grade, type, cat, no, exp, price, price2, img, imgAlt, note, order, sp, pk, th, rel, pr }) => Object.assign({ id, name, code, set, rarity, grade, type, cat, no, exp, price, price2, img, imgAlt, note, order, rel: rel || 0 }, pr ? { pr } : {}, sp ? { sp } : {}, sp && pk ? { pk } : {}, th ? { th } : {}));   // pk = ピックアップUPの対象   // sp = 店頭の5%UP価格（対象カードだけ）
 const dataJson = JSON.stringify({ updated, items: slim }).replace(/</g, "\\u003c");
 // キャンペーン中に作るページ（カード個別・収録弾・カテゴリ・LPなど）は、5%UP後の価格で書き出す（scope:"all" のときだけ。一覧ページは画面側で切り替える）
 const UP_T0 = Date.parse(UP_START + "T00:00:00+09:00"), UP_T1 = UP_END ? (UP_END.length <= 10 ? Date.parse(UP_END + "T23:59:59+09:00") : Date.parse(UP_END)) : 0;
