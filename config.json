@@ -131,7 +131,7 @@
     { "start": "2026-12-17T00:00:00+09:00", "end": "2026-12-24T23:59:59+09:00", "scope": "all", "tag": "宅配買取", "main": "宅配買取のお申込みを再開しました", "sub": "" }
   ] },
   "takuhaiHold": { "on": true, "days": 14, "sets": [ { "exp": "M7", "name": "ハドウシーカー", "release": "2026-11-27" } ] },
-  "hideOtachuOnly": true,
+  "hideOtachuOnly": false,
   "hideNames": [
     "スタンプラリー",
     "ピカチュウ(ANA)",
