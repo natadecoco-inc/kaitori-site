@@ -133,13 +133,10 @@
   "takuhaiHold": { "on": true, "days": 14, "sets": [ { "exp": "M7", "name": "ハドウシーカー", "release": "2026-11-27" } ] },
   "hideOtachuOnly": false,
   "hideNames": [
-    "スタンプラリー",
+    "(JRスタンプラリー)",
     "ピカチュウ(ANA)",
     "ピカチュウ(ポケモンフェスタ2002)",
-    "(CD付未開封)ピカチュウ",
-    "フシギソウ LV.23(サザンアイランド)",
-    "イワーク LV.40(サザンアイランド)",
-    "ラッタ LV.25(サザンアイランド)"
+    "(CD付未開封)ピカチュウ"
   ],
   "staffReportUrl": "https://script.google.com/macros/s/AKfycbw-wkodhT2Gmt7pTDZJJDorXAjAT5lHzndPN-FoaGFDaOt8U_YycX9CCB-hk3bzjagh/exec",
   "campaign": {
