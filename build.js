@@ -15,6 +15,15 @@ const KY_EX = new Set((KY && KY.singleExclude || []).map(kyNorm));
 // 2026-12-20 本人指示: XY・BWは買取表の掛け率を下げたが、キャンペーンの範囲は今のまま。下がった価格に、今と同じ割合で上乗せする（singlePrices に無い価格は前後の価格から割り出す）
 const KY_PTS = KY ? Object.entries(KY.singlePrices || {}).map(([a, b]) => [Number(a), Number(b)]).sort((x, y) => x[0] - y[0]) : [];
 const KY_OLD_ON = !!KY && new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10) >= (KY.oldFrom || "9999");   // 買取表が新しい掛け率になる日から
+// 買取表で「掛け率_XY以前」を使うカードか（GASの rateOldIs_ と同じ判定。XY・BWのタブと、PROMOタブの XY-P より前のもの）
+const kyIsOld = i => {
+  if ((KY.oldTabs || []).includes(i.tab)) return true;
+  if (i.tab !== "PROMO") return false;
+  const m = String(i.no || "").trim(), p = String(i.exp || "").trim();
+  if (/(^|\/)(XY|BW|L|DPt|DP|PCG|ADV)-P|PLAY|PPP|^PW$|^\d+\/P$/.test(m)) return true;
+  if (/(^|\/)(SM|S|SV|M)-P/.test(m) || /^(SV|WCS2)/.test(p) || /SA?R仕様|20[2-9]\d/.test(String(i.name || ""))) return false;
+  return /^[-ー－]?$/.test(m) || /^(10th|WAK|WCP)$/.test(p) || /^00\d\/00\d$/.test(m);
+};
 const kyOld = p => {
   const [lo, hi] = KY.oldRange || [0, 0]; if (!(p >= lo && p <= hi) || KY_PTS.length < 2) return 0;
   let r; if (p <= KY_PTS[0][0]) r = KY_PTS[0][1] / KY_PTS[0][0];
@@ -28,7 +37,7 @@ const kyPrice = i => {   // キャンペーン価格（対象外は0）
   let k = 0;
   if (i.cat === "PSA") { k = up(KY.psa); const m = (KY.psaMax || {})[[i.exp, i.no].filter(Boolean).join(" ")] || (KY.psaMax || {})[i.no]; if (m && k > m) k = m; }
   else if (i.cat === "BOX") { if (/^(MEGA|SV|SS|SM)$/.test(set) && !ex.some(e => name.startsWith(e))) k = up(KY.box); }   // シュリンク有の価格だけ
-  else if (i.cat === "ポケモン" && (KY.singleTabs || []).includes(i.tab) && !KY_EX.has(kyNorm(i.name + "|" + (i.no || ""))) && !(KY.singleExcludeWords || []).some(w => name.includes(w))) k = KY_OLD_ON && (KY.oldTabs || []).includes(i.tab) ? kyOld(p) : Number((KY.singlePrices || {})[p]) || 0;
+  else if (i.cat === "ポケモン" && (KY.singleTabs || []).includes(i.tab) && !KY_EX.has(kyNorm(i.name + "|" + (i.no || ""))) && !(KY.singleExcludeWords || []).some(w => name.includes(w))) k = KY_OLD_ON && kyIsOld(i) ? kyOld(p) : Number((KY.singlePrices || {})[p]) || 0;
   return k > p ? k : 0;
 };
 const RAW_CATS = ["ポケモン", "PSA", "BOX", "旧裏", "旧弾", "汎用"];   // データ上のカテゴリ（表示のまとめ方は config.catGroups）
