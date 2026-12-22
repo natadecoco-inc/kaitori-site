@@ -131,6 +131,7 @@ footer{background:linear-gradient(180deg,#FFE2F1,#DCCBFF);color:var(--navy);text
 .pc{display:flex;gap:14px;align-items:flex-start;background:#fff;border:3px solid var(--navy);border-radius:18px;padding:16px 18px;box-shadow:0 5px 0 var(--navy)}
 .pc i{flex:none;width:46px;height:46px;border-radius:50%;background:var(--yel-2);border:2px solid var(--navy);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px}
 .pc:nth-child(2) i{background:#D9F8F9}.pc:nth-child(3) i{background:#F2E8FF}.pc:nth-child(4) i{background:#FFE2F1}
+.pc i.cimg{background:var(--yel-2);overflow:hidden}.pc i.cimg img{width:120%;height:120%;object-fit:contain;margin-top:10%}
 .pc b{display:block;font-family:"M PLUS Rounded 1c",sans-serif;color:var(--navy);font-size:16.5px;line-height:1.4;margin-bottom:2px}.pc p{margin:0;font-size:13.5px;color:var(--ink-2)}
 .day{position:relative;background:#fff;border:3px solid var(--navy);border-radius:22px;box-shadow:0 6px 0 var(--navy);padding:22px 22px 14px}
 .day .lbl{display:inline-block;background:var(--navy);color:#fff;border-radius:999px;padding:2px 14px;font-size:12px;font-weight:700;margin-bottom:12px}
@@ -150,6 +151,11 @@ footer{background:linear-gradient(180deg,#FFE2F1,#DCCBFF);color:var(--navy);text
 .career .cs b{display:block;font-family:"M PLUS Rounded 1c",sans-serif;color:var(--navy);font-size:18px;margin:6px 0 2px}.career .cs .pay{font-family:"DM Sans",sans-serif;font-weight:900;font-size:20px;color:#E5528F}.career .cs p{margin:4px 0 0;font-size:12.5px;color:var(--ink-2)}
 .career .cs:nth-of-type(3){background:#FFFBE3}.career .cs:nth-of-type(5){background:#F2E8FF}
 @media (max-width:640px){.career{flex-direction:column}.career .ar{width:auto;height:30px;transform:rotate(90deg)}}
+.env2{position:relative;background:#fff;border:3px solid var(--navy);border-radius:20px;padding:22px 24px 18px;box-shadow:0 6px 0 var(--navy)}
+.env2 .tags{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100% - 120px)}.env2 .tags li{background:var(--yel-2);border:2px solid var(--navy);border-radius:999px;padding:4px 12px;font-size:13.5px;font-weight:700;color:var(--navy)}
+.env2 dl{margin:0;display:grid;gap:0}.env2 dl div{display:grid;grid-template-columns:8em 1fr;gap:12px;padding:10px 0;border-top:1px dashed var(--line)}.env2 dt{font-weight:700;color:var(--navy);font-size:14.5px}.env2 dd{margin:0;font-size:14px;color:var(--ink)}
+.env2 .mascot{position:absolute;right:16px;top:-28px;width:100px}
+@media (max-width:640px){.env2{padding:18px 16px}.env2 .tags{max-width:none;margin-top:56px}.env2 dl div{grid-template-columns:1fr;gap:2px}.env2 .mascot{width:80px;right:10px;top:-22px}}
 .env{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}@media (max-width:640px){.env{grid-template-columns:repeat(2,1fr)}}
 .env div{background:#fff;border:3px solid var(--navy);border-radius:16px;padding:14px 10px 12px;text-align:center;box-shadow:0 4px 0 var(--navy)}
 .env i{display:block;font-style:normal;font-size:28px}.env b{display:block;color:var(--navy);font-size:14.5px;line-height:1.4;margin-top:4px}.env small{display:block;color:var(--ink-2);font-size:11.5px;line-height:1.5;margin-top:2px}
@@ -194,10 +200,10 @@ footer{background:linear-gradient(180deg,#FFE2F1,#DCCBFF);color:var(--navy);text
 <h2 class="rv"><span class="no">02</span>こんな人を待っています</h2>
 <p class="sub rv">カードの知識より、毎日の仕事に向き合う姿勢を大切にしています。</p>
 <div class="persona">
-  <div class="pc rv"><i>🃏</i><div><b>ポケモンカードが好きな人</b><p>コレクターでもプレイヤーでも、最近始めた方でも。カードの知識は、入ってから覚えられます。</p></div></div>
-  <div class="pc rv d1"><i>🤝</i><div><b>人と話すのが好きな人</b><p>はじめてポケカを手にした方から長年のコレクターまで、一人ひとりに丁寧に向き合える方。</p></div></div>
-  <div class="pc rv"><i>📏</i><div><b>ルールを守って、コツコツできる人</b><p>お客様の大切なカードとお金を扱う仕事です。値札や買取のルールを守って、ていねいに進められる方。</p></div></div>
-  <div class="pc rv d1"><i>🌱</i><div><b>長く、いっしょに成長したい人</b><p>アルバイトから正社員、店長へ。お店といっしょに経験を積んでいきたい方を歓迎します。</p></div></div>
+  <div class="pc rv"><i class="cimg"><img src="/img/chars/minty1.webp" alt=""></i><div><b>ポケモンカードが好きな人</b><p>コレクターでもプレイヤーでも、最近始めた方でも。カードの知識は、入ってから覚えられます。</p></div></div>
+  <div class="pc rv d1"><i class="cimg"><img src="/img/chars/pachiru1.webp" alt=""></i><div><b>人と話すのが好きな人</b><p>はじめてポケカを手にした方から長年のコレクターまで、一人ひとりに丁寧に向き合える方。</p></div></div>
+  <div class="pc rv"><i class="cimg"><img src="/img/chars/fai1.webp" alt=""></i><div><b>ルールを守って、コツコツできる人</b><p>お客様の大切なカードとお金を扱う仕事です。値札や買取のルールを守って、ていねいに進められる方。</p></div></div>
+  <div class="pc rv d1"><i class="cimg"><img src="/img/chars/chan1.webp" alt=""></i><div><b>長く、いっしょに成長したい人</b><p>アルバイトから正社員、店長へ。お店といっしょに経験を積んでいきたい方を歓迎します。</p></div></div>
 </div>
 
 
@@ -257,23 +263,24 @@ footer{background:linear-gradient(180deg,#FFE2F1,#DCCBFF);color:var(--navy);text
 <p class="cap rv">正社員の月給は固定残業代（20時間分・33,750円）を含みます。昇給あり。店舗を増やしていく中で、新しい店長・責任あるポジションも生まれていきます。</p>
 
 <h2 class="rv"><span class="no">07</span>働きやすさ</h2>
-<div class="env">
-  <div class="rv"><i>👕</i><b>制服貸与</b><small>私服の心配なし</small></div>
-  <div class="rv d1"><i>💇</i><b>髪色・ピアス自由</b><small>自分らしく働けます</small></div>
-  <div class="rv d2"><i>🚃</i><b>交通費支給</b><small>アルバイト1日500円まで<br>正社員 月25,000円まで</small></div>
-  <div class="rv d3"><i>🗓️</i><b>シフト制</b><small>前月に希望シフトを提出</small></div>
-  <div class="rv"><i>⏱️</i><b>週1日・2時間〜</b><small>お台場店の平日短時間枠</small></div>
-  <div class="rv d1"><i>🏥</i><b>社会保険</b><small>加入条件を満たす方</small></div>
-  <div class="rv d2"><i>🌴</i><b>有給休暇</b><small>法定どおり付与</small></div>
-  <div class="rv d3"><i>🚀</i><b>正社員登用制度</b><small>アルバイトから正社員へ</small></div>
+<div class="env2 rv">
+  <ul class="tags"><li>制服貸与</li><li>髪色・ピアス自由</li><li>交通費支給</li><li>シフト制</li><li>週1日・2時間〜OK（お台場店）</li><li>社会保険あり</li><li>有給休暇</li><li>正社員登用あり</li></ul>
+  <dl>
+    <div><dt>服装</dt><dd>制服を貸し出すので、私服の心配はいりません。髪色・ピアスは自由です。</dd></div>
+    <div><dt>交通費</dt><dd>アルバイトは1日500円まで、正社員は月25,000円まで支給します。</dd></div>
+    <div><dt>シフト</dt><dd>前月に翌月分の希望シフトを出してもらいます。お台場店には平日の2時間だけの枠もあります。</dd></div>
+    <div><dt>保険・休暇</dt><dd>社会保険は週30時間以上の勤務で加入。有給休暇は法定どおり付与します。</dd></div>
+    <div><dt>ステップアップ</dt><dd>アルバイトから正社員、店長へ。正社員登用制度があります。</dd></div>
+  </dl>
+  <img src="/img/chars/chan2.webp" alt="" class="mascot">
 </div>
 
 <h2 class="rv"><span class="no">08</span>応募から採用まで</h2>
 <div class="flow4">
-  <div class="rv"><i>✉️</i><b>応募</b><p>下の応募フォームからご応募ください</p></div>
-  <div class="rv d1"><i>📞</i><b>ご連絡</b><p>担当者から面接日程をご連絡します</p></div>
-  <div class="rv d2"><i>🤝</i><b>面接</b><p>正社員は、1次がオンライン（30〜60分）、2次が店舗または本社での対面です</p></div>
-  <div class="rv d3"><i>🎉</i><b>採用</b><p>勤務開始日などをご相談します</p></div>
+  <div class="rv"><b>応募</b><p>下の応募フォームからご応募ください</p></div>
+  <div class="rv d1"><b>ご連絡</b><p>担当者から面接日程をご連絡します</p></div>
+  <div class="rv d2"><b>面接</b><p>正社員は、1次がオンライン（30〜60分）、2次が店舗または本社での対面です</p></div>
+  <div class="rv d3"><b>採用</b><p>勤務開始日などをご相談します</p></div>
 </div>
 
 <h2 class="rv"><span class="no">09</span>働くお店</h2>
