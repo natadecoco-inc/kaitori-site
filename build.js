@@ -142,6 +142,13 @@ if (sheetJson) {
     items.filter(isHide).forEach(i => { if (i.id && /^[\w-]+$/.test(i.id)) fs.rmSync(path.join(DIST, "card", i.id), { recursive: true, force: true }); });
     items = items.filter(i => !isHide(i)); console.log(`サイト非表示（hideNames）: ${n0 - items.length} 件`); }
 }
+// 1件ずつ指定して隠す（hidden_items.csv：カテゴリ,名前。名前が完全に一致したものだけ。買取表スプレッドシートはそのまま）2026-12-23 本人指示: 未精査のBOX系154件。精査が済んだ行を消せばサイトに戻る
+{
+  const hs = new Set(lib.parseCSV(read(path.join(ROOT, "hidden_items.csv"))).slice(1).filter(r => r.length >= 2 && r[1]).map(r => r[0].trim() + "|" + lib.norm(r[1])));
+  if (hs.size) { const n0 = items.length, isHide = i => hs.has(i.cat + "|" + lib.norm(i.name));
+    items.filter(isHide).forEach(i => { if (i.id && /^[\w-]+$/.test(i.id)) fs.rmSync(path.join(DIST, "card", i.id), { recursive: true, force: true }); });
+    items = items.filter(i => !isHide(i)); console.log(`サイト非表示（hidden_items.csv）: ${n0 - items.length} 件 / 指定 ${hs.size} 件`); }
+}
 items.forEach(i => { if (/noimage/.test(i.img)) i.img = ""; });
 // 自前に取り込んだ画像（img/cards/<hash>.webp）があればそちらを使う（出典URLを出さない）
 {
