@@ -209,7 +209,7 @@ console.log(`items: ${items.length}`, Object.fromEntries(RAW_CATS.map(c => [c, i
 /* ---------- 2. 価格表ページ ---------- */
 const PK = CFG.pickUp || {}, PK_START = String(PK.start || "2000-01-01"), PK_END = String(PK.end || "");
 const clientCfg = { pickStart: PK_START, pickEnd: PK_END, pickScope: PK.scope === "all" ? "all" : "store", pickTab: PK.tab || "買取UP対象", pickLabel: String(PK.label || "UP").replace(/UP$/, ""), storeUpStart: UP_START, storeUpEnd: UP_END, storeUpScope: UP_ALL ? "all" : "store", base: BASE, catGroups: CFG.catGroups || {}, lineId: CFG.lineId, lineAddUrl: CFG.lineAddUrl, xUrl: CFG.xUrl, xTk: "https://x.com/" + (CFG.xTakuhai || "coco_netshop"), pageSize: CFG.pageSize, categories: CFG.categories, topRarities: CFG.topRarities, topSetsCount: CFG.topSetsCount, oldBackExpansions: null };
-const slim = items.map(({ id, name, code, set, rarity, grade, type, cat, no, exp, price, price2, img, imgAlt, note, order, sp, pk, th, rel, pr, kw }) => Object.assign({ id, name, code, set, rarity, grade, type, cat, no, exp, price, price2, img, imgAlt, note, order, rel: rel || 0 }, pr ? { pr } : {}, kw ? { kw } : {}, sp ? { sp } : {}, sp && pk ? { pk } : {}, th ? { th } : {}));   // pk = ピックアップUPの対象   // sp = 店頭の5%UP価格（対象カードだけ）
+const slim = items.map(({ id, name, code, set, rarity, grade, type, cat, no, exp, price, price2, img, imgAlt, note, order, sp, pk, th, rel, pr, kw, tab }) => Object.assign({ id, name, code, set, rarity, grade, type, cat, no, exp, price, price2, img, imgAlt, note, order, rel: rel || 0 }, pr ? { pr } : {}, kw ? { kw } : {}, (CFG.tabGroups || {})[tab] ? { g: CFG.tabGroups[tab] } : {}, sp ? { sp } : {}, sp && pk ? { pk } : {}, th ? { th } : {}));   // pk = ピックアップUPの対象   // sp = 店頭の5%UP価格（対象カードだけ）
 const dataJson = JSON.stringify({ updated, items: slim }).replace(/</g, "\\u003c");
 // キャンペーン中に作るページ（カード個別・収録弾・カテゴリ・LPなど）は、5%UP後の価格で書き出す（scope:"all" のときだけ。一覧ページは画面側で切り替える）
 const UP_T0 = Date.parse(UP_START + "T00:00:00+09:00"), UP_T1 = UP_END ? (UP_END.length <= 10 ? Date.parse(UP_END + "T23:59:59+09:00") : Date.parse(UP_END)) : 0;
@@ -316,7 +316,7 @@ if (AT.gasUrl && AT.liffId) write("liff/index.html", fs.readFileSync("liff.html"
 /* 収録弾→ページslug（カードページからのリンク用。本体は 3b で生成） */
 const psaBadge = r => /^PSA\s*10$/i.test(r.grade || "") ? `<img class="g" src="/img/psa10.webp?v=3" alt="PSA10">` : "";
 const CAT_SLUG = { "ポケモン": "pk", PSA: "psa", BOX: "box", "旧裏": "old", "旧弾": "kyu", "カードダス": "cd", "汎用": "misc" };
-const packSlugBySet = (() => { const m = new Map(); const g = new Map(); for (const it of items) { if (!it.set || it.cat === "汎用") continue; if (!g.has(it.set)) g.set(it.set, []); g.get(it.set).push(it); }
+const packSlugBySet = (() => { const m = new Map(); const g = new Map(); for (const it of items) { if (!it.set || it.cat === "汎用" || it.cat === "カードダス") continue; if (!g.has(it.set)) g.set(it.set, []); g.get(it.set).push(it); }
   for (const [set, a] of g) { if (a.length < 3) continue; const exps = [...new Set(a.map(x => x.exp).filter(e => /^[A-Za-z0-9+\-]+$/.test(e)))]; m.set(set, exps.length === 1 ? exps[0].toLowerCase().replace("+", "p") : "p-" + lib.hashId(set)); } return m; })();
 
 
@@ -324,6 +324,7 @@ const packSlugBySet = (() => { const m = new Map(); const g = new Map(); for (co
 const baseName = n => (n || "").split(/[（(\s／/]/)[0].replace(/\s+$/, "");
 const byBase = new Map(); for (const it of items) { const b = baseName(it.name); if (!b) continue; if (!byBase.has(b)) byBase.set(b, []); byBase.get(b).push(it); }
 const rankInSet = new Map(); { const g = new Map(); for (const it of items) { if (!it.set) continue; if (!g.has(it.set)) g.set(it.set, []); g.get(it.set).push(it); } for (const [, a] of g) { a.sort((x, y) => y.price - x.price); a.forEach((x, i) => rankInSet.set(x.id, [i + 1, a.length])); } }
+const COND = it => it.cat === "カードダス" ? "状態A" : "美品";   // 2026-12-23 本人指示: カードダスの価格は状態Aの場合。美品は別途査定
 const codeKey = it => (it.code || "").replace(/\s/g, "").toUpperCase();
 // 2026-12-23 同じ名前・同じ型番で絵柄違いがあるカードに別の絵柄の価格が出ていたため、①名前が同じ ②画像が同じ ③候補が1つだけ の順で決め、決められないときは出さない
 const pairName = s => String(s || "").normalize("NFKC").replace(/é/g, "e").replace(/[\s　・、,&「」『』]/g, "").toLowerCase();
@@ -345,10 +346,10 @@ function cardAbout(it) {
   const b = baseName(it.name), full = it.name + (it.code ? "（" + it.code + "）" : "");
   const p = [];
   let s1 = `<b>${esc(full)}</b>は`;
-  if (it.set) s1 += `「${esc(it.set)}」収録の`;
+  if (it.set && it.cat !== "カードダス") s1 += `「${esc(it.set)}」収録の`;
   s1 += it.cat === "PSA" ? "PSA10（GEM MINT）鑑定済みカード" : it.cat === "BOX" ? "未開封BOX" : it.cat === "旧裏" ? "旧裏面ポケモンカード" : it.cat === "旧弾" ? "旧弾（ポケモンカードe・ADV・PCG・DPなど）のカード" : it.cat === "カードダス" ? "ポケモンカードダス（1996〜97年）" : it.cat === "汎用" ? "商品" : "ポケモンカード";
   if (it.rarity && it.rarity !== "-") s1 += `で、レアリティは${esc(it.rarity)}`;
-  s1 += `です。ナタデココの買取価格は<b>${esc(yen(it.price))}</b>（${esc(updated)}時点・美品の場合）。`;
+  s1 += `です。ナタデココの買取価格は<b>${esc(yen(it.price))}</b>（${esc(updated)}時点・${COND(it)}の場合）。`;
   const r = rankInSet.get(it.id); if (r && r[1] >= 5) s1 += `${esc(it.set)}の掲載${r[1]}枚の中で${r[0]}番目に高い買取価格です。`;
   p.push(s1);
   { const sps = speciesOf(it); if (sps.length) p.push(sps.map(sp => `${esc(sp.ja)}は全国図鑑No.${sp.id}のポケモンで、英語名は<b>${esc(sp.en)}</b>（海外版カードでの表記）です。`).join("") + `海外からの買取のお問い合わせにも対応しています。`); }
@@ -373,7 +374,7 @@ function cardVariants(it) {
 function cardFaq(it) {
   const b = baseName(it.name), full = it.name + (it.code ? "（" + it.code + "）" : "");
   const q = [];
-  q.push([`${full}の買取価格はいくらですか？`, `${updated}時点で${yen(it.price)}（美品の場合）です。相場に合わせて毎日更新しており、宅配買取は、申込日の翌日から3日以内にカードが届けば申込時の価格で査定します（3日を過ぎた場合は査定時の価格）。`]);
+  q.push([`${full}の買取価格はいくらですか？`, `${updated}時点で${yen(it.price)}（${COND(it)}の場合）です。相場に合わせて毎日更新しており、宅配買取は、申込日の翌日から3日以内にカードが届けば申込時の価格で査定します（3日を過ぎた場合は査定時の価格）。`]);
   q.push([`状態が良くない${b}も買い取ってもらえますか？`, it.cat === "PSA" ? "中のカードは鑑定済みなので、主にケースの状態を確認します。角の割れ・ヒビ・深い傷があると減額となる場合があります。気になる点は写真でお知らせください。" : it.cat === "BOX" ? "シュリンクなし・箱つぶれなどは減額となりますが買取できます。先に写真をお送りいただくと、お見積りの段階で金額をお伝えできます。" : "はい。白かけ・スレ・反りなどがある場合は減額となりますが買取できます。減額後の金額にご納得いただけない場合はキャンセルでき、返送料は当店が負担します。"]);
   const pair = findPair(it);
   if (pair) q.push([it.cat === "PSA" ? `鑑定なし（素体）の${b}の買取価格は？` : `PSA10鑑定済みの${b}の買取価格は？`, `${yen(pair.price)}（${updated}時点）で買取しています。詳しくは${pair.name}${pair.code ? "（" + pair.code + "）" : ""}のページをご覧ください。`]);
@@ -423,11 +424,11 @@ for (const it of items) {
   const title = `${it.name}${it.code ? "（" + it.code + "）" : ""}${it.grade !== "素体" ? " " + it.grade : ""} 買取価格 ${yen(it.price)}`;
   const sps = speciesOf(it); const enNames = sps.map(x => x.en).join(" & ");
   const desc = `${it.name}${it.code ? " " + it.code : ""}${enNames ? "（英語名：" + enNames + "）" : ""}${it.set ? "／" + it.set : ""}${it.rarity !== "-" ? "／" + it.rarity : ""} の買取価格は${yen(it.price)}（${updated}時点）。ナタデココのかんたん宅配買取ならLINEで申込・送料無料・最短当日入金。`;
-  const lineText = `【宅配買取 申込】\n・${it.name}${it.code ? "（" + it.code + "）" : ""}${it.grade !== "素体" ? " " + it.grade : ""} ×1 … ${yen(it.price)}\n\n※美品の場合の価格です。\n※申込日の翌日から3日以内に到着した場合、上記の価格で査定します。\n※ご利用ルール（${CFG.siteUrl}/rules/）に同意のうえ申し込みます。\nお名前・枚数・発送予定日をご記入ください：`;
+  const lineText = `【宅配買取 申込】\n・${it.name}${it.code ? "（" + it.code + "）" : ""}${it.grade !== "素体" ? " " + it.grade : ""} ×1 … ${yen(it.price)}\n\n※${COND(it)}の場合の価格です。${it.cat === "カードダス" ? "（美品は別途査定）" : ""}\n※申込日の翌日から3日以内に到着した場合、上記の価格で査定します。\n※ご利用ルール（${CFG.siteUrl}/rules/）に同意のうえ申し込みます。\nお名前・枚数・発送予定日をご記入ください：`;
   const lineMsg = lineText.replace(yen(it.price), "{P}");   // 申込直前の最新価格チェック用（card.html のスクリプトが {P} に最新価格を入れる）
   const lineUrl = `https://line.me/R/oaMessage/${encodeURIComponent(CFG.lineId)}/?${encodeURIComponent(lineText)}`;
   const ld = { "@context": "https://schema.org", "@type": "Product", name: it.name, alternateName: enNames || undefined, image: it.img || undefined, description: desc, brand: { "@type": "Brand", name: "ポケモンカードゲーム" }, sku: it.code || undefined,
-    offers: { "@type": "Offer", url, priceCurrency: "JPY", price: it.price, availability: "https://schema.org/InStock", seller: { "@type": "Organization", name: CFG.company }, description: "買取価格（美品の場合）" } };
+    offers: { "@type": "Offer", url, priceCurrency: "JPY", price: it.price, availability: "https://schema.org/InStock", seller: { "@type": "Organization", name: CFG.company }, description: `買取価格（${COND(it)}の場合）` } };
   const vIds = new Set((byBase.get(baseName(it.name)) || []).map(x => x.id));
   let related = items.filter(x => x.cat === it.cat && x.id !== it.id && !vIds.has(x.id) && x.set && x.set === it.set).sort((x, y) => Math.abs(y.price - it.price) < Math.abs(x.price - it.price) ? 1 : -1).slice(0, 8);
   if (!related.length) related = items.filter(x => x.cat === it.cat && x.id !== it.id && !vIds.has(x.id) && x.rarity === it.rarity).slice(0, 8);
@@ -449,6 +450,7 @@ for (const it of items) {
   if (it.base) html = html.replace('<div class="l">買取価格（美品）</div>', `<div class="l">買取価格（美品） <b style="background:#E23B47;color:#fff;border-radius:999px;padding:1px 10px;font-size:12px;margin-left:4px">${esc(it.pk ? String(PK.label || "UP") : String((CFG.storeUp || {}).label || "5%UP"))}中</b> <s style="margin-left:6px;opacity:.7">${esc(yen(it.base))}</s></div>`);
   if (it.th) { const d = new Date(it.th + 9 * 3600e3), md = (d.getUTCMonth() + 1) + "/" + d.getUTCDate();   // 新弾：宅配の申込ボタンを出さず、店頭買取の案内にする
     html = html.replace(/<div class="btns">[\s\S]*?<\/div>\s*<ul class="notes">/, `<div class="btns"><div class="thnote" style="background:#fff8d6;border:2px solid #f2c200;border-radius:14px;padding:12px 14px;font-weight:700;color:#5b3a00;line-height:1.6">発売直後のため、このカードは<b>店頭買取のみ</b>の取り扱いです。<br>宅配買取は ${md} から受付予定です。</div><a class="sec" href="${CFG.storesUrl}">店舗一覧・営業時間を見る ›</a></div>\n      <ul class="notes">`); }
+  if (it.cat === "カードダス") html = html.replace("買取価格（美品）", "買取価格（状態A）").replace("表示価格は美品（傷・白かけ・反りなし）の場合の価格です。", "表示価格は状態Aの場合の価格です。美品は別途査定いたします。").replace("美品での買取金額をご連絡します", "買取金額をご連絡します");
   write(rel + "index.html", wrap(html));
   urls.push({ url, lastmod: updated.replace(/\//g, "-") });
 }
@@ -479,7 +481,7 @@ const packPage = (rel, o) => {
 };
 // 収録弾（シートA列のパック名）ごと：3件以上あるもの
 const bySet = new Map();
-for (const it of items) { if (!it.set || it.cat === "汎用") continue; if (!bySet.has(it.set)) bySet.set(it.set, []); bySet.get(it.set).push(it); }
+for (const it of items) { if (!it.set || it.cat === "汎用" || it.cat === "カードダス") continue; if (!bySet.has(it.set)) bySet.set(it.set, []); bySet.get(it.set).push(it); }
 const packs = [...bySet].filter(([, a]) => a.length >= 3).map(([set, a]) => {
   const exps = [...new Set(a.map(x => x.exp).filter(e => /^[A-Za-z0-9+\-]+$/.test(e)))];
   const slug = exps.length === 1 ? exps[0].toLowerCase().replace("+", "p") : "p-" + lib.hashId(set);

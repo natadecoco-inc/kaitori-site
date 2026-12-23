@@ -4,6 +4,7 @@
 set -u
 if [ -z "${SITE_DATA_URL:-}" ]; then echo "SITE_DATA_URL 未設定: 既存の data_*.csvで生成します"; exit 0; fi
 ok=0
+prev=$(mktemp); cp data_sheet.json "$prev" 2>/dev/null || true
 tmp=$(mktemp)
 if curl -fsSL --max-time 330 "${SITE_DATA_URL}?action=sitedata" -o "$tmp" && node -e 'const d=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));if(!d.tabs||!d.tabs.length)process.exit(1)' "$tmp"; then
   mv "$tmp" data_sheet.json; echo "updated data_sheet.json"; ok=1
@@ -18,4 +19,5 @@ for f in __NONE__; do
     echo "WARN: ${f} の取得に失敗。前回のファイルを使います"; rm -f "$tmp"
   fi
 done
+node fetch_carddass.js "$prev"; rm -f "$prev"   # 買取表の「カードダス」タブを足す（2026-12-23）
 if [ "$ok" -gt 0 ]; then TZ=Asia/Tokyo date +%Y/%m/%d > data_updated.txt; fi

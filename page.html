@@ -128,7 +128,7 @@ h1,h2,h3{font-family:"M PLUS Rounded 1c","Zen Kaku Gothic New",sans-serif}
 .cattabs .tab[data-cat="買取5%UP対象"].on,.cattabs .tab.pk.on{background:linear-gradient(160deg,#FFE27A,#F7D31A);border-color:#d9b200;color:#5b3a00;box-shadow:0 3px 0 #b89500}
 .cattabs .tab[data-cat="PSA"].on{background:linear-gradient(160deg,#FFF6C9,#FFE27A);border-color:#FFE27A;box-shadow:0 3px 0 var(--yellow-deep)}
 .cattabs .tab[data-cat="BOX"].on{background:linear-gradient(160deg,#FFE2F1,#FFB8DC);border-color:#FFB8DC;box-shadow:0 3px 0 #E06FA8}
-.cattabs .tab[data-cat="旧裏"].on,.cattabs .tab[data-cat="最低保証"].on{background:linear-gradient(160deg,#ECE3FF,#CDB8FF);border-color:#CDB8FF;box-shadow:0 3px 0 #8E6FD9}
+.cattabs .tab[data-cat="旧裏"].on,.cattabs .tab[data-cat="カードe"].on,.cattabs .tab[data-cat="カードダス"].on,.cattabs .tab[data-cat="最低保証"].on{background:linear-gradient(160deg,#ECE3FF,#CDB8FF);border-color:#CDB8FF;box-shadow:0 3px 0 #8E6FD9}
 .cattabs .tab.on .tc{opacity:.9}
 @media (max-width:560px){.cattabs .tab{min-width:78px;padding:8px 10px;font-size:14px}}
 
@@ -508,7 +508,7 @@ body.sm-store .card,body.sm-store .card a.im{cursor:default}body.sm-store .card:
     <div class="subact"><button class="linkbtn" type="button" id="clearBtn">すべて削除</button></div>
     <ul class="notes">
       <li class="only-takuhai">※同一商品複数枚の申込は在庫状況により減額の場合がございます。大量申込を希望される方はLINEにてご相談ください。</li>
-      <li>※表示価格は美品の場合の価格です。傷・白かけ・反り等がある場合は減額となることがあります。</li>
+      <li>※表示価格は美品の場合の価格です（カードダスは状態Aの場合の価格で、美品は別途査定いたします）。傷・白かけ・反り等がある場合は減額となることがあります。</li>
       <li class="only-store">※同じカードが多い場合は、在庫状況により減額となることがあります。</li>
       <li class="only-store">※価格は相場により予告なく変動します。お持ち込みの日の価格で査定いたします。</li>
       <li class="only-takuhai">※価格は相場により予告なく変動します。申込日の翌日から3日以内にカードが届いた場合は、申込時の価格で査定いたします。3日を過ぎて届いた場合は、査定時の価格で査定いたします。</li>
@@ -618,7 +618,7 @@ const yen=n=>"¥"+(Math.round(n*10)/10).toLocaleString("ja-JP");   // 1円未満
 const norm=s=>(s||"").toLowerCase().replace(/[\s\-\/_・]/g,"").replace(/[Ａ-Ｚａ-ｚ０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const GROUPS=[["type","種類"],["grade","状態"],["rarity","レアリティ"],["set","収録弾"]];
-const GRP=c=>(CONFIG.catGroups&&CONFIG.catGroups[c])||c;   // 表示用のまとめ（ポケモン＋旧弾→シングル、汎用→最低保証）
+const GRP=c=>(CONFIG.catGroups&&CONFIG.catGroups[c])||c,GRPI=i=>i.g||GRP(i.cat);   /* g＝買取表のタブ単位で独立させた表示タブ（config.json の tabGroups。例：カードe） */   // 表示用のまとめ（ポケモン＋旧弾→シングル、汎用→最低保証）
 const UPCAT="買取5%UP対象",IS_STORE=(function(){if(!document.body.classList.contains("sm-store")&&CONFIG.storeUpScope!=="all")return false;var E=CONFIG.storeUpEnd||"",et=E?(E.length<=10?Date.parse(E+"T23:59:59+09:00"):Date.parse(E)):Infinity,n=Date.now();return n>=Date.parse((CONFIG.storeUpStart||"2000-01-01")+"T00:00:00+09:00")&&n<=et;})();   // 店頭の買取表だけ。開始日（日本時間0時）より前は何も変えない   // 店頭の対象カード5%UP（店頭の買取表だけ）
 /* 2026-11-26 終了が決まっているときの表示（「本日21時まで！」「明日21時まで！」「11/30 21時まで」）。終了日時が無ければ空 */
 const upEndLabel=()=>{const E=CONFIG.storeUpEnd||"";if(!E)return "";const et=E.length<=10?Date.parse(E+"T23:59:59+09:00"):Date.parse(E);if(!isFinite(et))return "";const J=32400000,n=Date.now(),de=new Date(et+J),dd=Math.floor((et+J)/86400000)-Math.floor((n+J)/86400000),T=E.length<=10?"":(de.getUTCHours()+(de.getUTCMinutes()?":"+("0"+de.getUTCMinutes()).slice(-2):"時"));return dd<=0?"本日"+T+"まで！":dd===1?"明日"+T+"まで！":(de.getUTCMonth()+1)+"/"+de.getUTCDate()+(T?" "+T:"")+"まで";};
@@ -627,8 +627,8 @@ const PKCAT=CONFIG.pickTab||"買取UP対象",IS_PK=(function(){if(!document.body
 const pkEndLabel=()=>{const s=CONFIG.storeUpEnd;CONFIG.storeUpEnd=CONFIG.pickEnd||"";const r=upEndLabel();CONFIG.storeUpEnd=s;return r;};   /* ピックアップUPの終了表示（作りは5%UPと同じ） */
 const upN=()=>IS_STORE?ITEMS.filter(i=>i.up5&&!i.pk).length:0;
 const pkN=()=>IS_PK?ITEMS.filter(i=>i.up5&&i.pk).length:0;
-const inCat=(i,c)=>c===UPCAT?(i.up5&&!i.pk):c===PKCAT?(i.up5&&i.pk):(c==="すべて"||GRP(i.cat)===c);   /* タブの絞り込み */
-const CATS=()=>["すべて",...(pkN()?[PKCAT]:[]),...(upN()?[UPCAT]:[]),...CONFIG.categories,...[...new Set(ITEMS.map(i=>GRP(i.cat)))].filter(c=>!CONFIG.categories.includes(c))];
+const inCat=(i,c)=>c===UPCAT?(i.up5&&!i.pk):c===PKCAT?(i.up5&&i.pk):(c==="すべて"||GRPI(i)===c);   /* タブの絞り込み */
+const CATS=()=>["すべて",...(pkN()?[PKCAT]:[]),...(upN()?[UPCAT]:[]),...CONFIG.categories,...[...new Set(ITEMS.map(i=>GRPI(i)))].filter(c=>!CONFIG.categories.includes(c))];
 function setCat(c){state.cat=c;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.cat===c));apply();}
 
 /* 種類の呼び方。BOXのシュリンクなし価格は、カートに入れられるように別の品目（id の末尾が ~ns）として一覧に出す */
@@ -654,7 +654,7 @@ function counts(key,items){const c={};items.forEach(i=>{const v=key==="set"?setK
 
 /* ============================ 描画 ============================ */
 function renderTabs(){
-  const c={};ITEMS.forEach(i=>{const g=GRP(i.cat);c[g]=(c[g]||0)+1;});
+  const c={};ITEMS.forEach(i=>{const g=GRPI(i);c[g]=(c[g]||0)+1;});
   ["#tabs","#cattabs"].forEach(sel=>{
     const t=$(sel);t.innerHTML="";
     CATS().forEach(cat=>{
@@ -694,7 +694,7 @@ function renderBrowse(){
   const base=ITEMS.filter(i=>inCat(i,state.cat));
   const order={type:null,grade:null,rarity:CONFIG.topRarities,set:null};
   { // カテゴリーから探す
-    const c={};ITEMS.forEach(i=>{const gg=GRP(i.cat);c[gg]=(c[gg]||0)+1;});const g=document.createElement("div");g.innerHTML=`<h3>カテゴリー</h3><div class="chips"></div>`;
+    const c={};ITEMS.forEach(i=>{const gg=GRPI(i);c[gg]=(c[gg]||0)+1;});const g=document.createElement("div");g.innerHTML=`<h3>カテゴリー</h3><div class="chips"></div>`;
     const box=g.querySelector(".chips");
     CATS().filter(k=>k!=="すべて").forEach(k=>{const b=document.createElement("button");b.className="chip";b.type="button";b.innerHTML=`${esc(k)}<span class="c">${k===UPCAT?upN():k===PKCAT?pkN():(c[k]||0)}</span>`;b.onclick=()=>{GROUPS.forEach(([kk])=>state[kk].clear());state.q="";$("#q").value="";setCat(k);scrollToList();};box.appendChild(b);});
     wrap.appendChild(g);
@@ -762,7 +762,7 @@ function cardUrl(id){return (CONFIG.base||"/")+"card/"+encodeURIComponent(id)+"/
 function cardHTML(it){
   const q=cart.get(it.id)?.qty||0;
   const ph=`<div class="ph"><div class="n">${esc(it.name)}</div><div class="r"><span>${esc(it.code)}</span><span>${esc(it.rarity)}</span></div></div>`;
-  const catTag=(it.cat!=="ポケモン"&&it.cat!=="PSA")?`<span class="ctag">${esc(it.cat==="汎用"?"最低保証":it.cat==="BOX"&&/^(パック|その他|スペシャルBOX)$/.test(it.set||"")?"その他":it.cat)}</span>`:"";   /* BOXタブ：スプレッドシートA列がパック・その他・スペシャルBOXの行は「その他」と表示 */
+  const catTag=(it.cat!=="ポケモン"&&it.cat!=="PSA")?`<span class="ctag">${esc(it.cat==="汎用"?"最低保証":it.cat==="BOX"&&/^(パック|その他|スペシャルBOX)$/.test(it.set||"")?"その他":(it.g||it.cat))}</span>`:"";   /* BOXタブ：スプレッドシートA列がパック・その他・スペシャルBOXの行は「その他」と表示 */
   const img=it.img&&!/noimage/.test(it.img)?`<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" data-alt="${esc((it.imgAlt||[]).join("|"))}" onerror="imgErr(this)">`:"";
   const stag=it.vOf?`<img class="stag" src="/img/shrink_nashi.webp?v=1" alt="シュリンクなし">`:"";const dn=(it.vOf?"【シュリンクなし】":"")+it.name;
   const badge=/^PSA\s*10$/i.test(it.grade)?`<img class="badge img" src="/img/psa10.webp?v=3" alt="PSA10">`:/^PSA/i.test(it.grade)?`<span class="badge"><span class="p">PSA</span><span class="g">${esc(it.grade.replace(/psa/i,""))}</span></span>`:"";
@@ -848,7 +848,7 @@ function renderCart(){
 function cartText(){
   const d=new Date();const lines=[`【宅配買取 申込】${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} 価格表より`,""];
   let n=0,t=0;cart.forEach(({item,qty})=>{n+=qty;t+=item.price*qty;lines.push(`・${item.name}${item.code?"（"+item.code+"）":""}${(v=>v.c==="raw"||v.c==="seal"?"":" "+v.l)(vinfo(item))} ×${qty} … ${yen(item.price*qty)}`);});
-  lines.push("",`合計 ${n}点 ${yen(t)}`,"","※美品の場合の価格です。状態により減額の場合があります。","※申込日の翌日から3日以内に到着した場合、上記の価格で査定します。","※ご利用ルール（"+location.origin+(CONFIG.base||"/")+"rules/）に同意のうえ申し込みます。","お名前・発送予定日をご記入ください：");
+  lines.push("",`合計 ${n}点 ${yen(t)}`,"","※美品の場合の価格です。状態により減額の場合があります。",...([...cart.values()].some(x=>x.item.cat==="カードダス")?["※カードダスは状態Aの場合の価格です（美品は別途査定）。"]:[]),"※申込日の翌日から3日以内に到着した場合、上記の価格で査定します。","※ご利用ルール（"+location.origin+(CONFIG.base||"/")+"rules/）に同意のうえ申し込みます。","お名前・発送予定日をご記入ください：");
   const ac=window.ndAttrCode&&ndAttrCode();if(ac)lines.push("","受付コード："+ac);
   return lines.join("\n");
 }
@@ -936,7 +936,7 @@ function openItem(id){
   $("#imeta").textContent=[it.code,it.set,it.rarity!=="-"?it.rarity:"",it.cat!=="ポケモン"&&it.cat!=="PSA"?(it.cat==="汎用"?"最低保証":it.cat):""].filter(Boolean).join("　");
   $("#inote").textContent=it.note||"";$("#inote").hidden=!it.note;
   $("#ivar").innerHTML=vtagHTML(it);$("#iadd").textContent=vinfo(it).l+" を買取内容に追加";
-  $("#iprice").innerHTML=`${yen(it.price)}<small>買取価格（美品）</small>`;
+  $("#iprice").innerHTML=`${yen(it.price)}<small>買取価格（${it.cat==="カードダス"?"状態A":"美品"}）</small>`;
   $("#iim").innerHTML=it.img&&!/noimage/.test(it.img)?`<img src="${esc(it.img)}" alt="${esc(it.name)}" data-alt="${esc((it.imgAlt||[]).join("|"))}" onerror="imgErr(this)">`:`<div class="ph">${esc(it.name)}</div>`;
   $("#iqty").textContent=MODAL_Q;
   const q=cart.get(id)?.qty||0;$("#inow").textContent=q?`現在 ${vinfo(it).l} ${q}枚 追加済み`:"";
