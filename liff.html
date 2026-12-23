@@ -23,7 +23,7 @@ a.btn{display:block;border-radius:999px;background:#06C755;color:#fff;font-weigh
   <h1 id="ttl">申込フォームを開いています</h1>
   <p id="msg">カードの内容を受け付けて、<br>宅配買取の申込フォームに進みます</p>
   <div id="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
-  <p id="wait" style="margin:14px 0 0;font-size:12px;background:#F4FAFB;border-radius:12px;padding:8px 10px">処理に時間がかかる場合があります。<br>画面を閉じずに、そのままお待ちください。</p>
+  <p id="wait" style="margin:14px 0 0;font-size:12px;background:#F4FAFB;border-radius:12px;padding:8px 10px">まもなく申込フォームが開きます。<br>画面を閉じずにお待ちください。</p>
   <a class="btn" id="go" href="__LINE_FORM_URL__" style="display:none">申込フォームへ進む</a>
 </div>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charset="utf-8"></script>
@@ -32,18 +32,36 @@ a.btn{display:block;border-radius:999px;background:#06C755;color:#fff;font-weigh
   var FORM="__LINE_FORM_URL__",API="__APPLY_URL__",LIFF_ID="__LIFF_ID__";
   var q=new URLSearchParams(location.search);
   var no=q.get("no")||"",k=q.get("k")||"";
+  var gone=false,soft=0,timer=0;
   function show(t,m){document.getElementById("ttl").textContent=t;document.getElementById("msg").innerHTML=m;document.getElementById("dots").style.display="none";document.getElementById("wait").style.display="none";document.getElementById("go").style.display="block";}
   function step(m){document.getElementById("msg").innerHTML=m;}
-  setTimeout(function(){step("受付内容をLINEにお送りしています…<br>もう少しお待ちください");},6000);
-  function toForm(){location.replace(FORM);}
-  var timer=setTimeout(function(){show("申込フォームへ進んでください","うまく開かない場合は、下のボタンを押してください。");},30000);
+  function toForm(){if(gone)return;gone=true;clearTimeout(soft);clearTimeout(timer);location.replace(FORM);}
+  soft=setTimeout(function(){step("受付内容をLINEにお送りしています…<br>もう少しお待ちください");},3000);
+  timer=setTimeout(function(){show("申込フォームへ進んでください","うまく開かない場合は、下のボタンを押してください。");},8000);
+
+  // 紐づけの送信。keepalive を付けると、ページを離れたあともブラウザが送信を最後までやり切る。
+  // だから返事を待たずに申込フォームへ進んでよい（ここが今まで約10秒かかっていた原因）。
+  function link(tok){
+    var body=JSON.stringify({act:"link",no:no,k:k,token:tok});
+    try{
+      return fetch(API,{method:"POST",body:body,keepalive:true});
+    }catch(e){
+      try{navigator.sendBeacon(API,body);}catch(e2){}
+      return Promise.resolve();
+    }
+  }
+  function wait(ms){return new Promise(function(r){setTimeout(r,ms);});}
+
   if(!window.liff){clearTimeout(timer);show("申込フォームへ進んでください","下のボタンを押してください。");return;}
   liff.init({liffId:LIFF_ID}).then(function(){
     if(!liff.isLoggedIn()){liff.login({redirectUri:location.href});return;}
     if(!no||!k){toForm();return;}
     var tok=liff.getAccessToken();
-    return fetch(API,{method:"POST",body:JSON.stringify({act:"link",no:no,k:k,token:tok})}).then(function(r){return r.json();}).catch(function(){return {ok:false};}).then(function(){toForm();});
-  }).catch(function(){clearTimeout(timer);toForm();});
+    if(!tok){toForm();return;}
+    var p=link(tok).catch(function(){return null;});
+    // 送信が速ければそのまま、遅ければ1.5秒で見切って進む（送信は keepalive で継続）
+    return Promise.race([p,wait(1500)]).then(function(){toForm();});
+  }).catch(function(){toForm();});
 })();
 </script>
 </body>
