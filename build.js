@@ -325,10 +325,21 @@ const baseName = n => (n || "").split(/[（(\s／/]/)[0].replace(/\s+$/, "");
 const byBase = new Map(); for (const it of items) { const b = baseName(it.name); if (!b) continue; if (!byBase.has(b)) byBase.set(b, []); byBase.get(b).push(it); }
 const rankInSet = new Map(); { const g = new Map(); for (const it of items) { if (!it.set) continue; if (!g.has(it.set)) g.set(it.set, []); g.get(it.set).push(it); } for (const [, a] of g) { a.sort((x, y) => y.price - x.price); a.forEach((x, i) => rankInSet.set(x.id, [i + 1, a.length])); } }
 const codeKey = it => (it.code || "").replace(/\s/g, "").toUpperCase();
-function findPair(it) { // 素体↔PSA10 の相手
-  const b = baseName(it.name), ck = codeKey(it); if (!ck) return null;
+// 2026-12-23 同じ名前・同じ型番で絵柄違いがあるカードに別の絵柄の価格が出ていたため、①名前が同じ ②画像が同じ ③候補が1つだけ の順で決め、決められないときは出さない
+const pairName = s => String(s || "").normalize("NFKC").replace(/é/g, "e").replace(/[\s　・、,&「」『』]/g, "").toLowerCase();
+function pairCands(it) {
+  const ck = codeKey(it); if (!ck || (it.cat !== "PSA" && it.cat !== "ポケモン")) return [];
   const want = it.cat === "PSA" ? "ポケモン" : "PSA";
-  return (byBase.get(b) || []).find(x => x.cat === want && codeKey(x) === ck && (want !== "PSA" || /^PSA\s*10$/i.test(x.grade))) || null;
+  return (byBase.get(baseName(it.name)) || []).filter(x => x.cat === want && codeKey(x) === ck && (want !== "PSA" || /^PSA\s*10$/i.test(x.grade)));
+}
+function findPair(it) { // 素体↔PSA10 の相手
+  const c = pairCands(it); if (!c.length) return null;
+  const ex = c.find(x => pairName(x.name) === pairName(it.name)); if (ex) return ex;
+  const im = it.img ? c.filter(x => x.img === it.img) : [], op = im.filter(x => !/未開封/.test(x.name)), hit = op.length ? op : im;
+  // 相手に「名前まで同じカード」が別にいるなら、そちらの組（イベントオーガナイザー版とバトルフェスタ2015など）。未開封は中身が同じカードなのでそのまま
+  if (hit.length === 1) return /未開封/.test(it.name) || !pairCands(hit[0]).some(x => pairName(x.name) === pairName(hit[0].name)) ? hit[0] : null;
+  if (c.length > 1) return null;
+  return pairCands(c[0]).length === 1 ? c[0] : null;   // 相手側に別の候補があるときは、どの絵柄か分からないので出さない
 }
 function cardAbout(it) {
   const b = baseName(it.name), full = it.name + (it.code ? "（" + it.code + "）" : "");
