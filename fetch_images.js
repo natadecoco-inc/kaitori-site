@@ -10,7 +10,7 @@ const ROOT = __dirname, OUT = path.join(ROOT, "img", "cards");
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, "config.json"), "utf8"));
 const read = f => fs.existsSync(f) ? fs.readFileSync(f, "utf8").replace(/^﻿/, "") : "";
 const key = url => crypto.createHash("md5").update(url).digest("hex").slice(0, 12);
-const WIDTH = 480, CONC = 6, LIMIT = Number(process.env.IMG_LIMIT || 400);   // 1回の実行で取る上限（毎朝少しずつ埋まる）
+const WIDTH = 480, CONC = 6, LIMIT = Math.max(500, Number(process.env.IMG_LIMIT || 400));   // 1回の実行で取る上限（毎朝少しずつ埋まる）。2026-12-23 本人指示: 新しく載せたカードにもすぐ網掛け（natadecoco）が入るよう、最低でも500枚は取り込む
 
 /* 薄い「natadecoco」の透かし（斜めに繰り返し） */
 function watermark(w, h) {

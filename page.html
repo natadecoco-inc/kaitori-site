@@ -508,7 +508,7 @@ body.sm-store .card,body.sm-store .card a.im{cursor:default}body.sm-store .card:
     <div class="subact"><button class="linkbtn" type="button" id="clearBtn">すべて削除</button></div>
     <ul class="notes">
       <li class="only-takuhai">※同一商品複数枚の申込は在庫状況により減額の場合がございます。大量申込を希望される方はLINEにてご相談ください。</li>
-      <li>※表示価格は美品の場合の価格です（カードダスは状態Aの場合の価格で、美品は別途査定いたします）。傷・白かけ・反り等がある場合は減額となることがあります。</li>
+      <li>※表示価格は美品の場合の価格です。傷・白かけ・反り等がある場合は減額となることがあります。</li>
       <li class="only-store">※同じカードが多い場合は、在庫状況により減額となることがあります。</li>
       <li class="only-store">※価格は相場により予告なく変動します。お持ち込みの日の価格で査定いたします。</li>
       <li class="only-takuhai">※価格は相場により予告なく変動します。申込日の翌日から3日以内にカードが届いた場合は、申込時の価格で査定いたします。3日を過ぎて届いた場合は、査定時の価格で査定いたします。</li>
@@ -848,7 +848,7 @@ function renderCart(){
 function cartText(){
   const d=new Date();const lines=[`【宅配買取 申込】${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} 価格表より`,""];
   let n=0,t=0;cart.forEach(({item,qty})=>{n+=qty;t+=item.price*qty;lines.push(`・${item.name}${item.code?"（"+item.code+"）":""}${(v=>v.c==="raw"||v.c==="seal"?"":" "+v.l)(vinfo(item))} ×${qty} … ${yen(item.price*qty)}`);});
-  lines.push("",`合計 ${n}点 ${yen(t)}`,"","※美品の場合の価格です。状態により減額の場合があります。",...([...cart.values()].some(x=>x.item.cat==="カードダス")?["※カードダスは状態Aの場合の価格です（美品は別途査定）。"]:[]),"※申込日の翌日から3日以内に到着した場合、上記の価格で査定します。","※ご利用ルール（"+location.origin+(CONFIG.base||"/")+"rules/）に同意のうえ申し込みます。","お名前・発送予定日をご記入ください：");
+  lines.push("",`合計 ${n}点 ${yen(t)}`,"","※美品の場合の価格です。状態により減額の場合があります。","※申込日の翌日から3日以内に到着した場合、上記の価格で査定します。","※ご利用ルール（"+location.origin+(CONFIG.base||"/")+"rules/）に同意のうえ申し込みます。","お名前・発送予定日をご記入ください：");
   const ac=window.ndAttrCode&&ndAttrCode();if(ac)lines.push("","受付コード："+ac);
   return lines.join("\n");
 }
@@ -936,7 +936,7 @@ function openItem(id){
   $("#imeta").textContent=[it.code,it.set,it.rarity!=="-"?it.rarity:"",it.cat!=="ポケモン"&&it.cat!=="PSA"?(it.cat==="汎用"?"最低保証":it.cat):""].filter(Boolean).join("　");
   $("#inote").textContent=it.note||"";$("#inote").hidden=!it.note;
   $("#ivar").innerHTML=vtagHTML(it);$("#iadd").textContent=vinfo(it).l+" を買取内容に追加";
-  $("#iprice").innerHTML=`${yen(it.price)}<small>買取価格（${it.cat==="カードダス"?"状態A":"美品"}）</small>`;
+  $("#iprice").innerHTML=`${yen(it.price)}<small>買取価格（美品）</small>`;
   $("#iim").innerHTML=it.img&&!/noimage/.test(it.img)?`<img src="${esc(it.img)}" alt="${esc(it.name)}" data-alt="${esc((it.imgAlt||[]).join("|"))}" onerror="imgErr(this)">`:`<div class="ph">${esc(it.name)}</div>`;
   $("#iqty").textContent=MODAL_Q;
   const q=cart.get(id)?.qty||0;$("#inow").textContent=q?`現在 ${vinfo(it).l} ${q}枚 追加済み`:"";
