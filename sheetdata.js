@@ -37,7 +37,7 @@ function loadCatalog(csvText) {
 }
 function groupBy(arr, f) { const m = new Map(); for (const x of arr) { const k = f(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return m; }
 
-const CAT_SLUG = { "ポケモン": "pk", PSA: "psa", BOX: "box", "旧裏": "old", "旧弾": "kyu", "汎用": "misc" };
+const CAT_SLUG = { "ポケモン": "pk", PSA: "psa", BOX: "box", "旧裏": "old", "旧弾": "kyu", "カードダス": "cd", "汎用": "misc" };
 /** GAS の sitedata JSON → 商品配列（タブの順で重複を除く） */
 function sheetToItems(data, cfg) {
   const seen = new Set(), out = [];

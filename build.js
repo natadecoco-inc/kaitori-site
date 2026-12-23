@@ -40,7 +40,7 @@ const kyPrice = i => {   // キャンペーン価格（対象外は0）
   else if (i.cat === "ポケモン" && (KY.singleTabs || []).includes(i.tab) && !KY_EX.has(kyNorm(i.name + "|" + (i.no || ""))) && !(KY.singleExcludeWords || []).some(w => name.includes(w))) k = KY_OLD_ON && kyIsOld(i) ? kyOld(p) : Number((KY.singlePrices || {})[p]) || 0;
   return k > p ? k : 0;
 };
-const RAW_CATS = ["ポケモン", "PSA", "BOX", "旧裏", "旧弾", "汎用"];   // データ上のカテゴリ（表示のまとめ方は config.catGroups）
+const RAW_CATS = ["ポケモン", "PSA", "BOX", "旧裏", "旧弾", "カードダス", "汎用"];   // データ上のカテゴリ（表示のまとめ方は config.catGroups）
 lib.setConfig({ categories: RAW_CATS });
 const ROOT = __dirname, DATA = ROOT, DIST = path.join(ROOT, "dist"), SRC = ROOT;
 const esc = lib.esc;
@@ -315,7 +315,7 @@ if (AT.gasUrl && AT.liffId) write("liff/index.html", fs.readFileSync("liff.html"
 
 /* 収録弾→ページslug（カードページからのリンク用。本体は 3b で生成） */
 const psaBadge = r => /^PSA\s*10$/i.test(r.grade || "") ? `<img class="g" src="/img/psa10.webp?v=3" alt="PSA10">` : "";
-const CAT_SLUG = { "ポケモン": "pk", PSA: "psa", BOX: "box", "旧裏": "old", "旧弾": "kyu", "汎用": "misc" };
+const CAT_SLUG = { "ポケモン": "pk", PSA: "psa", BOX: "box", "旧裏": "old", "旧弾": "kyu", "カードダス": "cd", "汎用": "misc" };
 const packSlugBySet = (() => { const m = new Map(); const g = new Map(); for (const it of items) { if (!it.set || it.cat === "汎用") continue; if (!g.has(it.set)) g.set(it.set, []); g.get(it.set).push(it); }
   for (const [set, a] of g) { if (a.length < 3) continue; const exps = [...new Set(a.map(x => x.exp).filter(e => /^[A-Za-z0-9+\-]+$/.test(e)))]; m.set(set, exps.length === 1 ? exps[0].toLowerCase().replace("+", "p") : "p-" + lib.hashId(set)); } return m; })();
 
@@ -346,7 +346,7 @@ function cardAbout(it) {
   const p = [];
   let s1 = `<b>${esc(full)}</b>は`;
   if (it.set) s1 += `「${esc(it.set)}」収録の`;
-  s1 += it.cat === "PSA" ? "PSA10（GEM MINT）鑑定済みカード" : it.cat === "BOX" ? "未開封BOX" : it.cat === "旧裏" ? "旧裏面ポケモンカード" : it.cat === "旧弾" ? "旧弾（ポケモンカードe・ADV・PCG・DPなど）のカード" : it.cat === "汎用" ? "商品" : "ポケモンカード";
+  s1 += it.cat === "PSA" ? "PSA10（GEM MINT）鑑定済みカード" : it.cat === "BOX" ? "未開封BOX" : it.cat === "旧裏" ? "旧裏面ポケモンカード" : it.cat === "旧弾" ? "旧弾（ポケモンカードe・ADV・PCG・DPなど）のカード" : it.cat === "カードダス" ? "ポケモンカードダス（1996〜97年）" : it.cat === "汎用" ? "商品" : "ポケモンカード";
   if (it.rarity && it.rarity !== "-") s1 += `で、レアリティは${esc(it.rarity)}`;
   s1 += `です。ナタデココの買取価格は<b>${esc(yen(it.price))}</b>（${esc(updated)}時点・美品の場合）。`;
   const r = rankInSet.get(it.id); if (r && r[1] >= 5) s1 += `${esc(it.set)}の掲載${r[1]}枚の中で${r[0]}番目に高い買取価格です。`;
@@ -459,6 +459,7 @@ const CAT_TEXT = {
   "ポケモン": ["シングルカードの買取について", "<p>SV・MEGA・SM・XY・BW以前・プロモまで、ポケモンカードのシングルカードを型番つきで掲載しています。価格は美品（傷・白かけ・反りなし）の場合の金額で、相場に合わせて毎日更新しています。</p><p>掲載のないカードも買取できます。LINEでカードの写真（型番が見えるように）をお送りください。</p>"],
   PSA: ["PSA10鑑定品の買取について", "<p>PSA10（GEM MINT）のケース入りカードの買取価格です。ケースに割れ・大きな傷がないものが対象で、ラベルのグレードが確認できる写真をLINEでお送りいただければ、事前にお見積りします。</p><p>PSA9以下やBGSなど他社鑑定品もご相談ください。</p>"],
   BOX: ["未開封BOXの買取について", "<p>シュリンク付き未開封BOXの買取価格です。一部のBOXはシュリンクなし（ぺりぺり付き）の価格も併記しています。シュリンクの破れ・箱のへこみがある場合は減額となることがあります。</p><p>まとめて売る場合は、箱の数と状態をLINEでお知らせください。</p>"],
+  "カードダス": ["カードダスの買取について", "<p>1996〜97年に発売されたポケモンカードダス（赤版・緑版・プリズム（キラ）など）の買取価格です。</p><p>状態による価格差が大きいため、表面のスレ・角の状態が分かる写真をLINEでお送りください。</p>"],
   "旧裏": ["旧裏（旧裏面カード）の買取について", "<p>1996〜2001年の旧裏面ポケモンカードの買取価格です。カード名の後ろにLV（レベル）や版（イントロパック・拡張シート・初版マークなし等）を記載しています。</p><p>旧裏は状態による価格差が大きいため、表面のスレ・裏面の白かけ・角の状態が分かる写真をLINEでお送りください。</p>"],
   "旧弾": ["旧弾（eカード・ADV/PCG・DP等）の買取について", "<p>ポケモンカードe、ADV・PCG、DPシリーズなど、現行レギュレーション以前のカードの買取価格です。1ED（初版）・アンリミ・キラ・ミラーの区別はカード名に記載しています。</p><p>該当するものが見当たらない場合もLINEでご相談ください。</p>"],
   "汎用": ["汎用カード・最低保証の買取について", "<p>サポート・モンスター等の汎用カードや最低保証価格の一覧です。</p>"]
@@ -657,7 +658,7 @@ console.log(`article pages: ${arts.length}`);
       .replace(/__VP_([a-z]+)_(\d)(_slab)?__/g, (m, key, n, slab) => { const f = V.vpics[key]; if (!f) return ""; const a = f(Number(n));
         if (slab) return a.map(x => `<span class="slab"><i>PSA 10</i><img src="${esc(x.img)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>`).join("");
         return a.map(imgTag).join(""); })
-      .replace(/__PICS_([a-z]+)_(\d)__/g, (m, cat, n) => { const map = { pk: "ポケモン", box: "BOX", psa: "PSA", old: "旧裏", kyu: "旧弾", misc: "汎用" };
+      .replace(/__PICS_([a-z]+)_(\d)__/g, (m, cat, n) => { const map = { pk: "ポケモン", box: "BOX", psa: "PSA", old: "旧裏", kyu: "旧弾", cd: "カードダス", misc: "汎用" };
         let a = items.filter(x => x.img && x.cat === map[cat]).sort(byPrice);
         if (cat === "box") { const nw = items.filter(x => x.img && x.cat === "BOX" && /MEGA/i.test(x.set || "") && !/デッキ|FUTURISTIC/i.test(x.name)); if (nw.length) a = nw; }   // BOXは最新シリーズ（シート順）
         if (cat === "pk") { const nw = a.filter(x => x.tab === "MEGA" && /^SAR$/i.test(x.rarity)); a = nw.length ? nw : a.filter(x => /^(SAR|SR|AR|UR|PROMO|P|HR)$/i.test(x.rarity)); }   // シングルは最新シリーズ（MEGA）
