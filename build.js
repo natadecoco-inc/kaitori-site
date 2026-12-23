@@ -713,17 +713,17 @@ console.log(`article pages: ${arts.length}`);
         ["店頭の買取価格はいくらですか？", `<a href="/">買取価格表</a>（毎日更新）の価格が基準です。表の価格は美品（傷・白かけ・反りなし）の場合で、カードの状態によっては減額になります。価格は相場により変動します。`],
         ["本人確認書類は何が使えますか？", "運転免許証・マイナンバーカード・パスポート・健康保険証などがご利用いただけます。古物営業法にもとづき、買取の際は必ず本人確認を行います。"],
         ["18歳未満でも売れますか？", "保護者の方の同意書をお持ちいただければ買取できます。"],
-        ["代金はいつ受け取れますか？", "査定額にご納得いただければ、その場で現金でお支払いします。"],
+        ["代金はいつ受け取れますか？", "査定額にご納得いただければ、基本はその場で現金でお支払いします。高額の場合は銀行振込になることがあります。"],
         ["外国人観光客でも売れますか？", "はい。パスポートで本人確認をしたうえで買取できます。"],
         ["お店に行けない場合はどうすればいいですか？", `<a href="/takuhai/">宅配買取</a>をご利用ください。全国対応で、送料・査定料・キャンセル料・返送料・振込手数料はすべて0円です。`]
       ];
       const guide = `<style>.sg{margin-top:22px;display:grid;gap:16px}.sg section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px}.sg h2{font-size:1.15rem;margin:0 0 10px}.sg ol,.sg ul{margin:0;padding-left:1.4em}.sg li{margin:4px 0}.sg details{border-top:1px solid var(--line);padding:10px 0}.sg details:first-of-type{border-top:0}.sg summary{font-weight:700;cursor:pointer}.sg details p{margin:6px 0 0;color:var(--ink-2)}.sg .note{color:var(--ink-2);font-size:13px;margin:8px 0 0}</style>
 <div class="sg">
-<section><h2>店頭買取の流れ</h2><ol><li>売りたいカードを${esc(s.name)}にお持ちください${s.kai ? `（買取受付は${esc(s.kai)}）` : ""}。</li><li>レジで受付をして、本人確認書類をご提示ください。</li><li>スタッフがカードを1枚ずつ査定します。</li><li>査定額にご納得いただければ、その場で現金でお支払いします。</li></ol></section>
+<section><h2>店頭買取の流れ</h2><ol><li>売りたいカードを${esc(s.name)}にお持ちください${s.kai ? `（買取受付は${esc(s.kai)}）` : ""}。</li><li>レジで受付をして、本人確認書類をご提示ください。</li><li>スタッフがカードを1枚ずつ査定します。</li><li>査定額にご納得いただければ、代金をお支払いします。基本はその場で現金でお渡ししますが、高額の場合は銀行振込になることがあります。</li></ol></section>
 <section><h2>お持ちいただくもの</h2><ul><li>本人確認書類（運転免許証・マイナンバーカード・パスポート・健康保険証など）</li><li>18歳未満の方は、保護者の方の同意書</li></ul><p class="note">古物営業法にもとづき、買取の際は本人確認を行います。</p></section>
-<section><h2>お支払い方法</h2><p style="margin:0">現金（その場でお渡しします）</p></section>
+<section><h2>お支払い方法</h2><p style="margin:0">現金（その場でお渡しします）</p><p class="note">※高額の場合は、銀行振込でのお支払いになることがあります。</p></section>
 <section><h2>よくある質問</h2>${FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</section>
-<section lang="en"><h2>For international visitors</h2><p style="margin:0">We buy Pokémon cards (singles, boxes and PSA-graded cards) at Natadecoco ${EN[s.id] || ""}. Please bring your passport for ID verification, as required by Japanese law. Payment is made in cash on the spot.${kaiEn ? ` Buyback is accepted ${kaiEn}.` : ""}</p></section>
+<section lang="en"><h2>For international visitors</h2><p style="margin:0">We buy Pokémon cards (singles, boxes and PSA-graded cards) at Natadecoco ${EN[s.id] || ""}. Please bring your passport for ID verification, as required by Japanese law. Payment is usually made in cash on the spot, but high-value purchases may be paid by bank transfer.${kaiEn ? ` Buyback is accepted ${kaiEn}.` : ""}</p></section>
 </div>`;
       h = h.replace('<section class="stores" id="stores">' + card(s) + '</section>', '<section class="stores" id="stores">' + card(s) + '</section>' + guide)
 ;
