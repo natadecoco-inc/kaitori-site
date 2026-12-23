@@ -28,6 +28,7 @@ Googleスプレッドシート「ナタデココ買取表」(ID 1gtUjjGDQvFAE2PR
 | 新しいタブをサイトに載せる | Apps Script `site_data.gs` の `SITE_TABS` に追加 → 新バージョンでデプロイ | 次回更新 |
 | バナー画像を差し替える | `banner.jpg`（1800×600）を上書き | pushで自動 |
 | 画像が違うカードを直す | `image_overrides.csv` に1行追加（カテゴリ,名前,画像パス。`-` で画像なし） | pushで自動 |
+| サイトに出すカード名だけ変える（買取表の名前はそのまま） | `display_names.csv` に1行追加（カテゴリ,買取表の名前,型番,サイトに出す名前） | pushで自動 |
 | 文言・デザイン | `page.html`（価格表）、`card.html`（カード個別）、`stores.html`（店舗）、`company.html`（会社概要）、`recruit.html`（採用情報）、`legal.html`、`privacy.html` | pushで自動 |
 | LPの文言・デザイン | `lp.html`（/lp/ 総合）、`lp_box.html`（/lp/box/ BOX版）、`lp_old.html`（/lp/old/ 旧裏版）。**3つは別々のファイルなので、それぞれ直接編集する** | pushで自動 |
 | 採用条件を入れる | `recruit.html` の `【あとで入力】`（class="tbd"）を書き換える | pushで自動 |

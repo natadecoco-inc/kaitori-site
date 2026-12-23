@@ -36,7 +36,7 @@ function band(w, h) {
           const m = await img.toBuffer({ resolveWithObject: true });
           await sharp(m.data).composite([{ input: band(m.info.width, m.info.height), blend: "over" }]).jpeg({ quality: 72 }).toFile(dst);
         }
-        map[String(it.no || "").trim() + "|" + String(it.name || "").trim()] = `${CFG.siteUrl}/img/psa_guard/${h}.jpg`;
+        map[String(it.no || "").trim() + "|" + String(it.sheetName || it.name || "").trim()] = `${CFG.siteUrl}/img/psa_guard/${h}.jpg`;
         ok++;
       } catch (e) { ng++; }
     }
