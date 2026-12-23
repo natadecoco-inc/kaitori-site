@@ -270,7 +270,7 @@ const SITE_FX = fs.existsSync(path.join(SRC, "site_fx.html")) ? read(path.join(S
 //   30日間ブラウザに覚え、LINE申込文の末尾に「受付コード：G-旧裏LP-g01」のように入る（店側で広告別の成約を数える用）
 const ATTR_TAG = `<script>(function(){try{var K="nd_attr",q=new URLSearchParams(location.search),p=location.pathname,
 lp=/\\/lp\\/old\\//.test(p)?"旧裏LP":/\\/lp\\/box\\//.test(p)?"BOXLP":/\\/lp\\/psa\\//.test(p)?"PSALP":/\\/lp\\/matome\\//.test(p)?"まとめLP":/\\/lp\\//.test(p)?"総合LP":"",
-src=q.get("utm_source")||(q.get("gclid")?"google":""),now=Date.now(),old=null;
+src=q.get("utm_source")||(q.get("gclid")?"google":"")||(/ Line\\//i.test(navigator.userAgent)?"line":""),now=Date.now(),old=null;
 try{old=JSON.parse(localStorage.getItem(K)||"null");}catch(e){}
 if(old&&now-old.t>2592e6)old=null;
 if(src){old={src:src,camp:q.get("utm_campaign")||"",ad:q.get("utm_content")||"",lp:lp||"トップ",t:now};}
@@ -287,7 +287,7 @@ const TRK = CFG.tracking || {};
 const X_TAG = TRK.xPixel ? `<script>!function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);},s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',a=t.getElementsByTagName(n)[0],a.parentNode.insertBefore(u,a))}(window,document,'script');twq('config',${JSON.stringify(TRK.xPixel)});</script>
 ` : "";   // Xピクセル（11/18）
 const TRACK_TAG = (TRK.ga4 || TRK.ads) ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${TRK.ga4 || TRK.ads}"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());${TRK.ga4 ? `gtag("config",${JSON.stringify(TRK.ga4)});` : ""}${TRK.ads ? `gtag("config",${JSON.stringify(TRK.ads)});` : ""}
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());${TRK.ga4 ? `(function(){var u=location.href,c={};/* 2026-12-23 LINEのアプリ内ブラウザは参照元を落とし「直接」になるので、UTMが無いときはLINEとして記録 */if(/ Line\\//i.test(navigator.userAgent)&&!/[?&]utm_source=/.test(u)){u+=(u.indexOf("?")<0?"?":"&")+"utm_source=line&utm_medium=inapp";c.page_location=u;}gtag("config",${JSON.stringify(TRK.ga4)},c);})();` : ""}${TRK.ads ? `gtag("config",${JSON.stringify(TRK.ads)});` : ""}
 (function(){var ADS=${JSON.stringify(TRK.ads || "")},LB=${JSON.stringify(TRK.adsLabels || {})};
 document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href*="line.me"]');if(!a)return;
 var k=/oaMessage/.test(a.href)?"apply":"line_add";gtag("event",k==="apply"?"line_apply":"line_add",{link_id:a.id||a.className||"",page_path:location.pathname,nd_lp:(window.ndAttr&&ndAttr().lp)||"",nd_ad:(window.ndAttrCode&&ndAttrCode())||""});
@@ -678,7 +678,7 @@ console.log(`article pages: ${arts.length}`);
     const STORES = new Function("H", "every", "return " + m[1])(H, every);
     const DAYS = ["日", "月", "火", "水", "木", "金", "土"], fmt = x => Math.floor(x / 60) + ":" + String(x % 60).padStart(2, "0"), rng = h => fmt(h[0]) + "〜" + fmt(h[1]);
     const week = hours => { const g = []; [1, 2, 3, 4, 5, 6, 0].forEach(d => { const k = rng(hours[d]), l = g[g.length - 1]; if (l && l.key === k) l.days.push(d); else g.push({ key: k, days: [d] }); }); if (g.length === 1) return ["毎日 " + g[0].key]; return g.map(x => { const n = x.days.length, a = DAYS[x.days[0]], b = DAYS[x.days[n - 1]]; return (n === 1 ? a : n === 2 ? a + "・" + b : a + "〜" + b) + " " + x.key; }); };
-    const card = s => `<article class="store" id="s-${s.id}" data-pref="${s.pref}"><div class="photo"><img src="/img/stores/${s.id}.jpg" alt="${esc(s.name)}の外観" loading="lazy"><span class="floor">${esc(s.bldg)}</span></div><div class="body"><div class="head"><div><p class="where">${esc(s.city)}</p><h2>${esc(s.name)}</h2></div><span class="pill" data-pill></span></div><dl class="facts"><dt>住所</dt><dd>〒${s.zip}<br>${esc(s.addr)}</dd><dt>アクセス</dt><dd>${esc(s.access)}</dd><dt>電話</dt><dd><a href="tel:${s.tel.replace(/-/g, "")}">${s.tel}</a></dd><dt>営業時間</dt><dd>${(s.label || week(s.hours)).map(esc).join("<br>")}</dd>${s.kai ? `<dt>買取受付</dt><dd>${esc(s.kai)}</dd>` : ""}</dl><div class="links"><a href="/stores/${s.id}/">${esc(s.name)}の詳しい案内 ›</a><a href="https://maps.google.com/?cid=${s.cid}" target="_blank" rel="noopener">Googleマップで開く ↗</a><a href="https://x.com/${s.x}" target="_blank" rel="noopener">X @${s.x} ↗</a></div></div></article>`;
+    const card = s => `<article class="store" id="s-${s.id}" data-pref="${s.pref}"><div class="photo"><img src="/img/stores/${s.id}.jpg" alt="${esc(s.name)}の外観" loading="lazy"><span class="floor">${esc(s.bldg)}</span></div><div class="body"><div class="head"><div><p class="where">${esc(s.city)}</p><h2>${esc(s.name)}</h2></div><span class="pill" data-pill></span></div><dl class="facts"><dt>住所</dt><dd>〒${s.zip}<br>${esc(s.addr)}</dd><dt>アクセス</dt><dd>${esc(s.access)}</dd><dt>電話</dt><dd><a href="tel:${s.tel.replace(/-/g, "")}">${s.tel}</a></dd><dt>営業時間</dt><dd>${(s.label || week(s.hours)).map(esc).join("<br>")}</dd>${s.kai ? `<dt>買取受付</dt><dd>${esc(s.kai)}</dd>` : ""}</dl><div class="links"><a href="/stores/${s.id}/">詳細 ›</a><a href="https://maps.google.com/?cid=${s.cid}" target="_blank" rel="noopener">Googleマップで開く ↗</a><a href="https://x.com/${s.x}" target="_blank" rel="noopener">X @${s.x} ↗</a></div></div></article>`;
     const DN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     const ld = s => ({ "@type": "Store", "@id": `${CFG.siteUrl}/stores/${s.id}/#store`, name: `ポケモンカード専門店ナタデココ ${s.name}`, url: `${CFG.siteUrl}/stores/${s.id}/`,
       description: `${s.city}のポケモンカード（ポケカ）専門店。シングルカード・BOX・PSA鑑定品の店頭買取と販売。買取価格は${CFG.siteUrl}/ で毎日更新。`,
@@ -706,6 +706,28 @@ console.log(`article pages: ${arts.length}`);
         .replace("var list=document.getElementById('stores');", `STORES=STORES.filter(function(s){return s.id===${JSON.stringify(s.id)}});var list=document.getElementById('stores');`)
         .replace(oldLd, `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...ld(s) })}</script>`)
         .replace("__HEAD__", headCommon(title, desc, `${CFG.siteUrl}/stores/${s.id}/`, `${CFG.siteUrl}/img/stores/${s.id}.jpg`));
+      /* 2026-12-23 AIO/MEO：店頭買取の流れ・持ち物・支払い・FAQ・英語案内（雄司さん確認済みの事実のみ） */
+      const EN = { kashiwa: "Kashiwa Main Store", matsudo: "Matsudo", tsudanuma: "Tsudanuma", chibachuo: "Chiba-Chuo", nakano: "Nakano", odaiba: "Odaiba", machida: "Machida", yokohama: "Yokohama" };
+      const kaiEn = !s.kai ? "" : /閉店1時間前/.test(s.kai) ? "until 1 hour before closing" : /^(\d{1,2}:\d{2})まで$/.test(s.kai) ? "until " + s.kai.replace("まで", "") : s.kai.replace("〜", "–");
+      const FAQ = [
+        ["店頭の買取価格はいくらですか？", `<a href="/">買取価格表</a>（毎日更新）の価格が基準です。表の価格は美品（傷・白かけ・反りなし）の場合で、カードの状態によっては減額になります。価格は相場により変動します。`],
+        ["本人確認書類は何が使えますか？", "運転免許証・マイナンバーカード・パスポート・健康保険証などがご利用いただけます。古物営業法にもとづき、買取の際は必ず本人確認を行います。"],
+        ["18歳未満でも売れますか？", "保護者の方の同意書をお持ちいただければ買取できます。"],
+        ["代金はいつ受け取れますか？", "査定額にご納得いただければ、その場で現金でお支払いします。"],
+        ["外国人観光客でも売れますか？", "はい。パスポートで本人確認をしたうえで買取できます。"],
+        ["お店に行けない場合はどうすればいいですか？", `<a href="/takuhai/">宅配買取</a>をご利用ください。全国対応で、送料・査定料・キャンセル料・返送料・振込手数料はすべて0円です。`]
+      ];
+      const guide = `<style>.sg{margin-top:22px;display:grid;gap:16px}.sg section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px}.sg h2{font-size:1.15rem;margin:0 0 10px}.sg ol,.sg ul{margin:0;padding-left:1.4em}.sg li{margin:4px 0}.sg details{border-top:1px solid var(--line);padding:10px 0}.sg details:first-of-type{border-top:0}.sg summary{font-weight:700;cursor:pointer}.sg details p{margin:6px 0 0;color:var(--ink-2)}.sg .note{color:var(--ink-2);font-size:13px;margin:8px 0 0}</style>
+<div class="sg">
+<section><h2>店頭買取の流れ</h2><ol><li>売りたいカードを${esc(s.name)}にお持ちください${s.kai ? `（買取受付は${esc(s.kai)}）` : ""}。</li><li>レジで受付をして、本人確認書類をご提示ください。</li><li>スタッフがカードを1枚ずつ査定します。</li><li>査定額にご納得いただければ、その場で現金でお支払いします。</li></ol></section>
+<section><h2>お持ちいただくもの</h2><ul><li>本人確認書類（運転免許証・マイナンバーカード・パスポート・健康保険証など）</li><li>18歳未満の方は、保護者の方の同意書</li></ul><p class="note">古物営業法にもとづき、買取の際は本人確認を行います。</p></section>
+<section><h2>お支払い方法</h2><p style="margin:0">現金（その場でお渡しします）</p></section>
+<section><h2>よくある質問</h2>${FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</section>
+<section lang="en"><h2>For international visitors</h2><p style="margin:0">We buy Pokémon cards (singles, boxes and PSA-graded cards) at Natadecoco ${EN[s.id] || ""}. Please bring your passport for ID verification, as required by Japanese law. Payment is made in cash on the spot.${kaiEn ? ` Buyback is accepted ${kaiEn}.` : ""}</p></section>
+</div>`;
+      h = h.replace('<section class="stores" id="stores">' + card(s) + '</section>', '<section class="stores" id="stores">' + card(s) + '</section>' + guide)
+;
+      h = h.replace(guide, guide + `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a.replace(/<[^>]+>/g, "") } })) })}</script>`);
       write(`stores/${s.id}/index.html`, wrap(fill(h)));
       urls.push({ url: `${CFG.siteUrl}/stores/${s.id}/`, lastmod: updated.replace(/\//g, "-") });
     }
