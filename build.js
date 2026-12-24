@@ -757,7 +757,7 @@ console.log(`article pages: ${arts.length}`);
     console.log(`stores: 一覧＋${STORES.length}店舗ページ`);
   }
 }
-for (const name of ["legal", "privacy", "company"]) {   // 採用ページ（recruit）は準備中のため非公開
+for (const name of ["legal", "privacy", "company", "jobs"]) {   // 採用ページ（recruit）は準備中のため非公開
   let html = read(path.join(SRC, name + ".html"));
   if (!html) continue;
   html = html.replace(/__COMPANY__/g, esc(CFG.company)).replace(/__COUNT__/g, items.length.toLocaleString()).replace(/__LICENSE__/g, esc(CFG.antiqueLicense)).replace(/__LINE_ADD__/g, esc(CFG.lineAddUrl)).replace(/__XURL__/g, esc(CFG.xUrl)).replace(/__STORES_URL__/g, CFG.storesUrl)
