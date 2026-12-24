@@ -94,7 +94,7 @@ function draw(){
       +'<p><b>'+esc(j.d)+'</b></p>'
       +'<div class="tg">'+j.tg.map(function(t){return'<span>'+esc(t)+'</span>'}).join("")+'</div>'
       +(j.hl?'<div class="hl">'+esc(j.hl)+'</div>':'')
-      +'<div class="go"><a href="https://jp.indeed.com/viewjob?jk='+j.jk+'" target="_blank" rel="noopener">くわしく見る・応募する</a><small>Indeedの求人ページが開きます</small></div>'
+      +'<div class="go"><a href="https://jp.indeed.com/jobs?q=%28%E6%A0%AA%29%E3%83%8A%E3%82%BF%E3%83%87%E3%82%B3%E3%82%B3&vjk='+j.jk+'" target="_blank" rel="noopener">くわしく見る・応募する</a><small>Indeedの求人ページが開きます</small></div>'
       +'</div></article>';
   }).join("");
   document.getElementById("cnt").textContent="募集中 "+v.length+"件";
