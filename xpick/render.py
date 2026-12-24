@@ -170,6 +170,9 @@ def main():
                             'items': [[c['name'], c['price']] + ([c['price2']] if c.get('price2') else []) for c in items]}
         print(cat, p['no'], len(items), os.path.getsize(png))
     json.dump(res, open(os.path.join(OUT, 'today.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    try:   # 2026-12-25 キャンペーン対象のPSA10一覧（失敗しても、ほかの画像とサイトの公開は止めない）
+        import render_psa; render_psa.main(now)
+    except Exception as e: print('::warning::PSAキャンペーン画像を作れませんでした:', e)
 
 if __name__ == '__main__':
     main()
