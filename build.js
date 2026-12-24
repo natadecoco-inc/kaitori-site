@@ -770,8 +770,8 @@ for (const name of ["legal", "privacy", "company"]) {   // 採用ページ（rec
    Indeed の求人を作り直したら jk（求人ページURLの末尾）をここで差し替える。 */
 {
   const JOB_LOG = "https://script.google.com/macros/s/AKfycbxOJ_GqgqY7J0qrELDVCHI0q1huqLd4IUS4TVJEOXrlqJbqJ6C8sWyD0X3ZcwzsgneM/exec";
-  const JOBS = [["kashiwa", "柏", "e1eea97c9e5fb18e"], ["matsudo", "松戸", "f65935ba327a2524"], ["tsudanuma", "津田沼", "f6c8e721914aa34f"],
-    ["yokohama", "横浜", "d78a0026c42847ee"], ["machida", "町田", "755de171d0c97ee5"], ["odaiba", "お台場", "58f6e87c527bca7c"],
+  const JOBS = [["kashiwa", "柏", "028e87949e921a12"], ["matsudo", "松戸", "fb76dd88d486c3a4"], ["tsudanuma", "津田沼", "66d3b721dfb0fc2c"],
+    ["yokohama", "横浜", "d78a0026c42847ee"], ["machida", "町田", "755de171d0c97ee5"], ["odaiba", "お台場", "ccbb8af1ba8527ce"],
     ["nakano", "中野", "d12638dedc871261"], ["sapporo", "札幌狸小路", "91cce45e8842f84a"]];
   for (const [id, name, jk] of JOBS) {
     const to = `https://jp.indeed.com/viewjob?jk=${jk}`;
