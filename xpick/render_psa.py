@@ -30,7 +30,7 @@ def cell(i):
     nm = re.sub(r'\s*\[.*$', '', nm.split(' ／')[0]); w = sum(1 if ord(c) > 255 else .56 for c in nm)
     fs = max(14, min(23, int((CW - 14) / max(w, 1))))
     o, p = f"¥{i['price']:,}", f"¥{i['sp']:,}"
-    return (f'<div class="c"><div class="im"><img src="{R.imgsrc(i["img"], "card")}"><i class="tri"></i><b class="up">強化<small>UP</small></b><b class="psa">PSA10</b></div>'
+    return (f'<div class="c"><div class="im"><img src="{R.imgsrc(i["img"], "card")}"><i class="tri"></i><b class="up">強化<small>UP</small></b><img class="psa" src="file://{R.ROOT}/img/psa10.webp"></div>'
             f'<div class="nm" style="font-size:{fs}px">{e(nm)}</div><div class="no">{e(no)}</div>'
             f'<div class="pr"><s>{o}</s><em>▶</em><b{' style="font-size:30px"' if i['sp'] >= 100000 else ''}>{p}</b></div></div>')
 
@@ -43,7 +43,7 @@ CSS = f'''*{{margin:0;padding:0;box-sizing:border-box}}body{{width:{W}px;font-fa
 .c{{height:{CELL_H - GAP}px;background:#fff;border:4px solid #f7d31a;border-radius:14px;overflow:hidden;text-align:center;display:flex;flex-direction:column}}
 .im{{position:relative;height:276px;background:#f3f8fb;flex:none}}.im img{{height:276px;width:198px;object-fit:fill;display:block;margin:0 auto}}
 .tri{{position:absolute;left:0;top:0;width:104px;height:104px;background:#e23b47;clip-path:polygon(0 0,100% 0,0 100%)}}.up{{position:absolute;left:5px;top:13px;width:64px;color:#fff;font-size:27px;line-height:1;transform:rotate(-45deg)}}.up small{{display:block;font-size:20px}}
-.psa{{position:absolute;right:3px;top:4px;background:#c8102e;color:#fff;border:2px solid #fff;border-radius:7px;font-size:17px;line-height:1;padding:3px 6px 5px}}
+.im .psa{{position:absolute;right:2px;top:2px;width:68px;height:auto;margin:0;object-fit:contain}}
 .nm{{height:30px;line-height:30px;white-space:nowrap;overflow:hidden;padding:0 3px}}.no{{height:17px;line-height:17px;font-size:14px;color:#66788c;font-weight:400}}
 .pr{{flex:1;background:linear-gradient(180deg,#fffbe0,#fff1a8);display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;line-height:1}}.pr s{{font-size:17px;color:#6b7884;font-weight:400}}.pr em{{font-style:normal;font-size:13px;color:#d3122f}}.pr b{{font-size:33px;color:#d3122f;letter-spacing:-1px}}
 .ft{{height:{FOOT_H}px;line-height:{FOOT_H - 6}px;text-align:center;font-size:21px}}'''
