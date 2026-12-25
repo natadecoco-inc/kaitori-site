@@ -5,6 +5,7 @@
 # config.json の kyoka が off・期間外・対象なしのときは count:0 だけ書く（GASはいつものPSA画像に戻る）。
 import json, os, re, subprocess, math, html, datetime
 import render as R
+import render_list as L
 
 COLS, ROWS, MAX_IMAGES = 6, 5, 20      # 1枚に最大30件。Xの1投稿に載せられるのは20枚まで
 W, CW, GAP, PADX = 1600, 250, 10, 25
@@ -48,11 +49,11 @@ CSS = f'''*{{margin:0;padding:0;box-sizing:border-box}}body{{width:{W}px;font-fa
 .pr{{flex:1;background:linear-gradient(180deg,#fffbe0,#fff1a8);display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;line-height:1}}.pr s{{font-size:17px;color:#6b7884;font-weight:400}}.pr em{{font-style:normal;font-size:13px;color:#d3122f}}.pr b{{font-size:33px;color:#d3122f;letter-spacing:-1px}}
 .ft{{height:{FOOT_H}px;line-height:{FOOT_H - 6}px;text-align:center;font-size:21px}}'''
 
-def page(items, name, k, n, stamp, md, end, up):
+def page(items, name, k, n, date, md, end, up):   # date: 見出しの日付（2026-12-26 本人指示）
     pos = [(14, 4), (128, 88), (272, 12), (1196, 8), (1326, 84), (1456, 10)]
     ch = ''.join(f'<img class="ch" src="file://{R.ROOT}/img/chars/xmas_{c}.webp" style="left:{x}px;top:{y}px">' for c, (x, y) in zip(CHARS, pos))
-    return (f'<!doctype html><meta charset="utf-8"><style>{R.FONT_CSS}{CSS}</style><div class="hd">{ch}<img class="logo" src="file://{R.ROOT}/logotype.png">'
-            f'<div class="t"><span>クリスマス</span>強化買取</div><div class="s"><b class="n">{html.escape(name)}</b><b>PSA10 最大{up}%UP</b><b class="g">{end}まで</b></div></div>'
+    return (f'<!doctype html><meta charset="utf-8"><style>{R.FONT_CSS}{CSS}{L.DATE_CSS}</style><div class="hd">{ch}<img class="logo" src="file://{R.ROOT}/logotype.png">'
+            f'<div class="t"><span>クリスマス</span>強化買取</div>{date}<div class="s"><b class="n">{html.escape(name)}</b><b>PSA10 最大{up}%UP</b><b class="g">{end}まで</b></div></div>'
             f'<div class="g6">{"".join(cell(i) for i in items)}</div><div class="ft">{md}時点の価格です（{k}/{n}）　載っていないカードも買取中！</div>')
 
 def main(now=None):
@@ -77,7 +78,7 @@ def main(now=None):
     y, m, d = ky['end'].split('-'); up = round((max(r[2] for r in ky['psa']) - 1) * 100); files = []
     for k, (name, items) in enumerate(pages, 1):
         fn, png = os.path.join(out, 'p.html'), os.path.join(out, f'{k:02}.png')
-        open(fn, 'w', encoding='utf-8').write(page(items, name, k, len(pages), '', f'{now.month}/{now.day} {now:%H:%M}', f'{int(m)}/{int(d)}', up))
+        open(fn, 'w', encoding='utf-8').write(page(items, name, k, len(pages), L.date_badge(now), f'{now.month}/{now.day} {now:%H:%M}', f'{int(m)}/{int(d)}', up))
         h = HEAD_H + math.ceil(len(items) / COLS) * CELL_H - GAP + FOOT_H
         r = subprocess.run(['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--allow-file-access-from-files', '--force-device-scale-factor=1',
                             f'--window-size={W},{h}', '--virtual-time-budget=4000', f'--screenshot={png}', 'file://' + fn], capture_output=True, text=True, timeout=120)
