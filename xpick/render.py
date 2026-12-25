@@ -173,6 +173,9 @@ def main():
     try:   # 2026-12-25 キャンペーン対象のPSA10一覧（失敗しても、ほかの画像とサイトの公開は止めない）
         import render_psa; render_psa.main(now)
     except Exception as e: print('::warning::PSAキャンペーン画像を作れませんでした:', e)
+    try:   # 2026-12-26 シングル・BOXの買取表画像
+        import render_list; render_list.main(now)
+    except Exception as e: print('::warning::シングル・BOXの買取表画像を作れませんでした:', e)
 
 if __name__ == '__main__':
     main()
