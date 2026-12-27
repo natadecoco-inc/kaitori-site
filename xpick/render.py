@@ -3,7 +3,7 @@
 #   today.json … 日付・カテゴリごとの今日のパターン番号と中身（GASが投稿前に読む）
 #   <cat>.png  … 今日のカテゴリの画像（box / mega / sv / ss / sm / xy）
 # を書き出す。パターンの中身は xpick/patterns.json（雄司さんと決めた42パターン）。
-# 価格は data_sheet.json（買取表）の今の値。載せるカードが買取表から消えたら、そのカードだけ外して並べ直す。
+# 価格は data_sheet.json（買取表）の今の値。キャンペーン対象のカードはUP後の価格（買取サイトと同じ表示）。載せるカードが買取表から消えたら、そのカードだけ外して並べ直す。
 import json, os, subprocess, sys, datetime, html
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -30,7 +30,7 @@ def resolve(p, tabs, idx, bx):
             r = [r for r in tabs.get('BOX', []) if r['name'] == s['name']]
             m = bx.get(s['name'])
             if not r or not m or not m.get('img') or not r[0]['price']: continue
-            out.append(dict(name=s['name'], price=r[0]['price'], price2=r[0].get('price2') or 0, img=m['img']))
+            out.append({**m, 'name': s['name'], 'price': r[0]['price'], 'price2': r[0].get('price2') or 0})
             continue
         cand = [r for r in tabs.get(s['tab'], []) if r['name'] == s['name'] and r['rarity'] == s['rarity'] and r['price']]
         cand.sort(key=lambda r: -r['price'])
@@ -39,7 +39,7 @@ def resolve(p, tabs, idx, bx):
             if k in used: continue
             m = idx.get((r['exp'].upper(), r['no'], r['name']))
             if not m or not m.get('img'): continue
-            used.add(k); out.append(dict(name=r['name'], price=r['price'], img=m['img'])); break
+            used.add(k); out.append({**m, 'name': r['name'], 'price': r['price']}); break
     out.sort(key=lambda c: -c['price'])
     return out
 
@@ -49,29 +49,6 @@ def imgsrc(img, kind):
         cut = os.path.join(X, 'boxcut', f)
         if os.path.exists(cut): return 'file://' + cut
     return 'file://' + os.path.join(ROOT, 'img', 'cards', f)
-
-def panel(c, x, y, w, h, big, kind):
-    e = html.escape
-    name = c['name'].replace('ポケモンカード', '') if kind == 'box' else c['name'].replace('(SA)', '（SA）')
-    L = len(name)
-    if big: nf = 56 if L <= 10 else (44 if L <= 14 else 36)
-    else:
-        cap = max(10, int((w - 40) / 34)); nf = 34 if L <= cap else max(17, int(34 * cap / L))
-    nh = 92 if big else 56
-    rows = ([('シュリンク付', c['price'])] + ([('シュリンクなし', c['price2'])] if c.get('price2') else [])) if kind == 'box' else [('' if w < 400 else '買取価格', c['price'])]
-    horiz = (not big) and len(rows) == 2
-    rh = (90 if big else 92) if len(rows) == 2 else (110 if big else 66)
-    lf = (40 if big else 22) if len(rows) == 2 else (46 if big else 30)
-    pf = (74 if big else 44) if len(rows) == 2 else (80 if big else 56)
-    rows_h = rh if horiz else rh * len(rows) + 8 * (len(rows) - 1)
-    bp = 16 if big else 12
-    it = nh + (6 if big else 2)
-    ih = int(h - it - bp - rows_h - 4)
-    rh_ = ''.join(f'<div class="row" style="height:{rh}px;{"justify-content:center" if not l else ""}">{f"<b style=font-size:{lf}px>{l}</b>" if l else ""}<span style="font-size:{pf}px"><small>¥</small>{p:,}</span></div>' for l, p in rows)
-    return (f'<div class="pn{" nf" if big else ""}" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px"><div class="in">'
-            f'<div class="nm" style="font-size:{nf}px;height:{nh}px;line-height:{nh - 4}px">{e(name)}</div>'
-            f'<img class="im" src="{imgsrc(c["img"], kind)}" style="top:{it}px;height:{ih}px;width:{w - (20 if big else 0)}px">'
-            f'<div class="rows{" h" if horiz else ""}" style="bottom:{bp}px">{rh_}</div></div></div>')
 
 FONTS = os.path.join(X, 'fonts')
 FONT_CSS = (
@@ -111,34 +88,29 @@ def check_fonts():
     if not ok: print('NG: 日本語フォントを読み込めませんでした（文字が□になるため中止します）')
     return ok
 
-def page(items, chip, kind, stamp, camp):
-    css = open(os.path.join(X, 'style.css'), encoding='utf-8').read()
-    h = [f'<style>{FONT_CSS}{css}</style>', '<div class="bg"></div><div class="rays"></div>', '<div class="sp" style="left:690px;top:52px">✦</div>']
-    h.append(f'<img class="logo" src="file://{ROOT}/logo.png"><img class="chara" src="file://{ROOT}/img/chars/chan3.webp">')
-    h.append(f'<div class="sub">{html.escape(chip)}</div>')
-    t = '高額買取中!'
-    h.append('<div class="title">' + ''.join(f'<span class="t{i}">{t}</span>' for i in (1, 2, 3)) + f'<span style="visibility:hidden;position:static">{t}</span></div>')
-    n = len(items)
-    if n == 1:
-        h.append(panel(items[0], 250, 236, 700, 852, True, kind))
-    elif n in (2, 4) and kind == 'box':
-        W, H = 545, 422
-        for k, c in enumerate(items): h.append(panel(c, [600 - W - 12, 612][k % 2], [236, 668][k // 2] + (216 if n == 2 else 0), W, H, False, kind))
-    elif n in (2, 3):
-        W = 372; xs = [28, 414, 800] if n == 3 else [214, 600]
-        for k, c in enumerate(items): h.append(panel(c, xs[k], 300, W, 700, False, kind))
-    elif n == 4:
-        W, H = 545, 422
-        for k, c in enumerate(items): h.append(panel(c, [600 - W - 12, 612][k % 2], [236, 668][k // 2], W, H, False, kind))
-    else:   # 5〜6
-        W, H = 372, 422
-        for k, c in enumerate(items[:6]):
-            row = k // 3; inrow = 3 if row == 0 else len(items) - 3
-            x0 = (1200 - (inrow * W + (inrow - 1) * 14)) / 2
-            h.append(panel(c, x0 + (k % 3) * (W + 14), [236, 668][row], W, H, False, kind))
-    if camp: h.append(camp)
-    h.append(f'<div class="note">※{stamp}時点の価格です</div>')
-    return '<!doctype html><html><head><meta charset="utf-8"></head><body>' + ''.join(h) + '</body></html>'
+def upprice(i, camp): return i['sp'] if camp and (i.get('sp') or 0) > i['price'] else i['price']
+
+# 2026-12-27 本人指示: ピックアップも買取サイト・毎朝の買取表と同じ見た目にする（枠・見出し・UP表示は render_list.py の部品をそのまま使う）
+PW = 1600
+def grid(n): return {1: (1, 1), 2: (2, 1), 3: (3, 1), 4: (2, 2)}.get(n, (3, 2))   # 列・段
+def layout(n, kind):
+    c, r = grid(n); ch = 330 if kind == 'box' else 394          # 1枠の高さ（render_list.height と同じ数字）
+    z = round(min((PW - 60) / (c * 250 + (c - 1) * 10), 1290 / (r * ch + (r - 1) * 10), 3.2), 3)
+    return c, z, 236 + int((r * ch + (r - 1) * 10) * z) + 14 + 62
+
+def page(items, chip, kind, now, new, camp):
+    import render_list as L
+    n = len(items); c, z, h = layout(n, kind); e = html.escape
+    img = lambda f, st: f'<img class="ch" src="file://{ROOT}/img/chars/{f}.webp" style="{st}">'
+    if camp:
+        ch = ''.join(img('xmas_' + k, f'height:128px;left:{x}px;top:{y}px') for k, (x, y) in L.XMAS); m, d = [int(x) for x in camp.split('-')[1:]]
+        t, end = '<span>クリスマス</span>強化買取', f'<b class="g">{m}/{d}まで</b>'
+    else: ch, t, end = img('deco_winter', 'height:190px;left:60px;top:18px') + img('chan3', 'height:190px;right:60px;top:18px'), '高額買取', ''
+    css = f'.pk{{zoom:{z};width:{c * 250 + (c - 1) * 10}px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}}.pk .c{{width:250px}}.ft{{margin-top:14px}}'
+    return (f'<!doctype html><html><head><meta charset="utf-8"><style>{FONT_CSS}{L.CSS}{L.DATE_CSS}{css}</style></head><body><div class="hd{" x" if camp else ""}">{ch}<img class="logo" src="file://{ROOT}/logotype.png">'
+            f'<div class="t">{t}</div>{L.date_badge(now)}<div class="s"><b class="n">{e(chip)}</b><b>宅配買取</b>{end}</div></div>'
+            f'<div class="pk">{"".join(L.cell(i, new, camp) for i in items)}</div>'
+            f'<div class="ft">{L.datelabel(now)} {now:%H:%M}時点の価格です　載っていない{"BOX" if kind == "box" else "カード"}も買取中！</div></body></html>'), h
 
 def main():
     now = datetime.datetime.now(JST)
@@ -149,8 +121,10 @@ def main():
     P = json.load(open(os.path.join(X, 'patterns.json'), encoding='utf-8'))
     os.makedirs(OUT, exist_ok=True)
     if not check_fonts(): sys.exit(1)
-    camp ='<div class="bottom">11/30お申込みまで 表記金額から <b>さらに5%UP!</b></div>' if today <= datetime.date(2026, 11, 30) else ''
-    stamp = f'{today.month}/{today.day} {now.strftime("%H:%M")}'
+    import render_list as L
+    now = now.replace(year=today.year, month=today.month, day=today.day)
+    conf = L.load('config.json'); camp = L.campaign(conf, today.isoformat())
+    new = (conf.get('xlist') or {}).get('new') or L.newest(L.load('release_order.json'))
     res = {'date': today.isoformat(), 'built': now.isoformat(timespec='seconds'), 'cats': {}}
     for ci, cat in enumerate(CATS):
         ps = sorted([p for p in P if p['cat'] == cat], key=lambda p: p['no'])
@@ -158,16 +132,20 @@ def main():
         items = resolve(p, tabs, idx, bx)
         if not items: print(cat, 'NG: 載せるカードがありません'); continue
         kind = 'box' if cat == 'box' else 'card'
+        items = sorted(items[:6], key=lambda i: -upprice(i, camp))
+        cend = camp if any(upprice(i, camp) > i['price'] for i in items) else ''   # UPするカードが1枚もない日は、いつもの見出しにする
+        doc, h = page(items, p['chip'], kind, now, new, cend)
         fn = os.path.join(OUT, f'{cat}.html'); png = os.path.join(OUT, f'{cat}.png')
-        open(fn, 'w', encoding='utf-8').write(page(items, p['chip'], kind, stamp, camp))
+        open(fn, 'w', encoding='utf-8').write(doc)
         r = subprocess.run(['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--allow-file-access-from-files',
-                            '--force-device-scale-factor=1', '--window-size=1200,1200', '--virtual-time-budget=4000', f'--screenshot={png}', 'file://' + fn],
+                            '--force-device-scale-factor=1', f'--window-size={PW},{h}', '--virtual-time-budget=4000', f'--screenshot={png}', 'file://' + fn],
                            capture_output=True, text=True, timeout=120)
         os.remove(fn)
         if not os.path.exists(png): print(cat, 'NG: 画像を作れませんでした', r.stderr[-300:]); continue
         typ = {1: '1card', 3: '3cards', 4: '4cards'}.get(len(p['items']), f'{len(p["items"])}cards')
         res['cats'][cat] = {'no': p['no'], 'chip': p['chip'], 'type': typ, 'count': len(items),
-                            'items': [[c['name'], c['price']] + ([c['price2']] if c.get('price2') else []) for c in items]}
+                            'items': [[c['name'], upprice(c, camp)] + ([c['price2']] if c.get('price2') else []) for c in items],
+                            'end': cend}
         print(cat, p['no'], len(items), os.path.getsize(png))
     json.dump(res, open(os.path.join(OUT, 'today.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     try:   # 2026-12-25 キャンペーン対象のPSA10一覧（失敗しても、ほかの画像とサイトの公開は止めない）
