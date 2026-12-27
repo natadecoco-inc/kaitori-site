@@ -147,6 +147,10 @@ def page(items, name, kind, k, n, now, new, camp):
             f'<div class="t">{t}</div>{date_badge(now)}<div class="s"><b class="n">{e(name)}</b>{chips}</div></div>'
             f'<div class="gd">{"".join(cell(i, new, camp) for i in items)}</div><div class="ft">{datelabel(now)} {now:%H:%M}時点の価格です（{k}/{n}）　載っていない{"BOX" if kind == "BOX" else "カード"}も買取中！</div>')
 
+def campaign(conf, today):   # クリスマスの見出し・UP後の価格を出す期間なら終了日、期間外は ''（render.py のピックアップでも使う）
+    ky = conf.get('kyoka') or {}
+    return ky['end'] if ky.get('on') and (ky.get('banner') or {}).get('style') == 'xmas' and ky.get('end') and ky.get('start', '') <= today <= ky['end'] else ''
+
 def height(items, kind): return 236 + math.ceil(len(items) / COLS) * ((8 + 200 + 34 + 88) if kind == 'BOX' else (8 + IMG_H + 34 + 18 + 58)) + (math.ceil(len(items) / COLS) - 1) * 10 + 62
 
 def main(now=None):
@@ -154,8 +158,7 @@ def main(now=None):
     out = os.path.join(R.OUT, 'list'); os.makedirs(out, exist_ok=True)
     for f in os.listdir(out): os.remove(os.path.join(out, f))
     if not cfg.get('on'): print('list: 停止中'); return
-    ky = conf.get('kyoka') or {}
-    camp = ky['end'] if ky.get('on') and (ky.get('banner') or {}).get('style') == 'xmas' and ky.get('end') and ky.get('start', '') <= today <= ky['end'] else ''
+    camp = campaign(conf, today)
     new = load('release_order.json'); new = cfg.get('new') or newest(new)
     single, box = pick(cfg, new)
     for lab, kind, pages in (('single', 'シングル', single), ('box', 'BOX', box)):
