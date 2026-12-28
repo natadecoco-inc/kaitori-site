@@ -612,8 +612,8 @@ console.log(`article pages: ${arts.length}`);
         sp: n => uniq(withImg("BOX").filter(x => /30th|151|シャイニー|ユニバース|イーブイ|25th|クライマックス|GXウルトラ|タッグオール|ドリームリーグ|テラスタルフェス/i.test(x.name)).sort(byPrice), n),
       } },
     { key: "old", tpl: "lp_old.html", out: "lp/old/index.html", path: "/lp/old/",
-      title: "旧裏ポケカ宅配買取｜昔のポケモンカードを送るだけ・送料0円・最短当日入金",
-      desc: "旧裏（1996年〜）やe・ADV・PCG・DPなど昔のポケモンカードを、ファイルのまま送るだけ。傷ありもOK。送料無料・最短当日入金。千葉・東京・神奈川8店舗のポケカ専門店ナタデココの宅配買取。",
+      title: "昔のポケモンカード買取｜実家で出てきた旧裏を送るだけ・送料0円・最短当日入金",
+      desc: "実家の片付けで出てきた昔のポケモンカード、捨てる前に確認を。1996年〜の「旧裏」やe・ADV・PCG・DPを、ファイルのまま送るだけ。傷ありもOK。送料無料・最短当日入金。千葉・東京・神奈川8店舗のポケカ専門店ナタデココ。",
       pool() {
         const old = withImg("旧裏").sort(byPrice), kyu = withImg("旧弾").sort(byPrice);
         const hot = shuffle(old.slice(0, 36));
